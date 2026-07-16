@@ -531,7 +531,7 @@ strong {
 }
 
 .process-step strong,
-.process-step span {
+.process-step div > span {
   display: block;
 }
 
