@@ -107,18 +107,18 @@ const walkthrough = [
     icon: ListChecks,
   },
   {
-    title: "Optional: migrate paper records",
-    titleZh: "可选：迁移纸质记录",
+    title: "Show the AI operations copilot",
+    titleZh: "展示 AI 运营助手",
     description:
-      "Show a transition and backfill path for cooperatives that are not yet ready for field-app capture.",
-    descriptionZh: "为尚未具备现场 APP 条件的合作社展示迁移、补录和应急导入路径。",
+      "Turn cooperative data into explainable priorities, then show paper import as an optional tool.",
+    descriptionZh: "把合作社数据转化为可解释的行动优先级，再将纸质导入作为可选工具展示。",
     path: "/ai-workbench",
-    action: "Open optional import",
-    actionZh: "打开可选导入",
+    action: "Open AI copilot",
+    actionZh: "打开 AI 运营助手",
     script:
-      "This final page is optional. The standard operating path uses the field app once and does not require a second paper entry. For a cooperative that still operates on paper, however, AI can help migrate an existing sheet, backfill history, or recover data after a device or network interruption. The system finds three rows, asks a staff member to confirm the lower-confidence 31-litre value, and then imports all three as drafts into the normal cooperative verification queue. No payable or LOOP offer is created automatically. AI prepares a draft, people confirm the operational truth, and LOOP makes the financial decision.",
+      "This page shows how AI can help a cooperative manager decide what needs attention first. It reads the current operating state and highlights three explainable signals: deliveries that still need verification before financing, a farmer blocked by pending KYC, and quantity adjustments that may need monitoring by route or agent. Every recommendation shows its source evidence and links back to the normal workflow. AI does not confirm deliveries or make LOOP credit decisions. Paper recognition remains an optional lower-page tool for migration, historical backfill, or recovery when a cooperative still has paper records; teams already using the field app do not enter the same delivery twice.",
     scriptZh:
-      "最后这一页是可选能力。标准运营路径只需要现场人员通过 APP 采集一次，不要求再填写纸单或重复录入。但对于仍使用纸质流程的合作社，AI 可以帮助迁移已有单据、补录历史记录，或者在设备和网络中断后应急恢复数据。系统识别出三条记录，其中置信度较低的 31 升需要工作人员确认，然后三条记录以草稿形式进入正常的合作社复核队列。系统不会自动形成应付款，也不会自动生成 LOOP 垫款方案。AI 只生成草稿，人员确认业务事实，LOOP 决定金融结果。",
+      "这一页展示 AI 如何帮助合作社经理判断今天应该先处理什么。系统读取当前运营状态，给出三类可解释信号：融资前仍需复核的交奶记录、因为 KYC 未完成而被阻塞的奶农，以及需要按路线或现场人员继续观察的数量调整。每条建议都会展示数据依据，并能跳回正常业务流程。AI 不会确认交奶，也不会替 LOOP 作出信用决策。页面下方的纸质识别只是迁移、历史补录和应急恢复工具；已经使用现场 APP 的团队不需要对同一笔交奶重复录入。",
     icon: Sparkle,
   },
 ];
