@@ -48,6 +48,17 @@ function nowLabel() {
 function reducer(state: DemoState, action: Action): DemoState {
   switch (action.type) {
     case "ADD_DRAFT": {
+      if (
+        action.payload.importBatchId &&
+        state.collections.some(
+          (item) =>
+            item.importBatchId === action.payload.importBatchId &&
+            item.farmerId === action.payload.farmerId,
+        )
+      ) {
+        return state;
+      }
+
       const sequence = 2500 + state.collections.length;
       const collectionId = `COL-${sequence}`;
       const farmer = state.farmers.find(
@@ -66,14 +77,22 @@ function reducer(state: DemoState, action: Action): DemoState {
             status: "Pending verification",
             collectedAt: `16 Jul, ${nowLabel()}`,
             syncStatus: "Synced",
+            source: action.payload.source ?? "Field app",
+            importBatchId: action.payload.importBatchId,
           },
           ...state.collections,
         ],
         activities: [
           {
             id: `activity-${collectionId}-${Date.now()}`,
-            title: "Field collection submitted",
-            detail: `${collectionId} recorded ${action.payload.litres} litres for ${farmer?.name ?? "a farmer"}.`,
+            title:
+              action.payload.source === "AI extraction"
+                ? "AI draft imported"
+                : "Field collection submitted",
+            detail:
+              action.payload.source === "AI extraction"
+                ? `${collectionId} was imported from ${action.payload.importBatchId ?? "an AI batch"} for ${farmer?.name ?? "a farmer"}.`
+                : `${collectionId} recorded ${action.payload.litres} litres for ${farmer?.name ?? "a farmer"}.`,
             timestamp: nowLabel(),
             type: "collection",
           },

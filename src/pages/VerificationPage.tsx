@@ -3,6 +3,7 @@ import {
   CheckCircle,
   ClipboardText,
   Drop,
+  Sparkle,
   WarningCircle,
 } from "@phosphor-icons/react";
 import {
@@ -13,7 +14,7 @@ import {
   Textarea,
 } from "@fluentui/react-components";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { useDemo } from "../store/DemoContext";
@@ -33,13 +34,25 @@ export function VerificationPage() {
   const { state, confirmCollection } = useDemo();
   const { language, t } = useLanguage();
   const navigate = useNavigate();
-  const pending = useMemo(
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedBatchId = searchParams.get("batch") ?? "";
+  const allPending = useMemo(
     () =>
       state.collections.filter(
         (item) => item.status === "Pending verification",
       ),
     [state.collections],
   );
+  const importedPending = useMemo(
+    () =>
+      requestedBatchId
+        ? allPending.filter((item) => item.importBatchId === requestedBatchId)
+        : [],
+    [allPending, requestedBatchId],
+  );
+  const isImportedBatchView =
+    searchParams.get("source") === "ai" && importedPending.length > 0;
+  const pending = isImportedBatchView ? importedPending : allPending;
   const [selectedId, setSelectedId] = useState(pending[0]?.id ?? "");
   const selected = pending.find((item) => item.id === selectedId) ?? pending[0];
   const farmer = state.farmers.find((item) => item.id === selected?.farmerId);
@@ -57,6 +70,12 @@ export function VerificationPage() {
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(
     null,
   );
+
+  useEffect(() => {
+    if (!pending.some((item) => item.id === selectedId)) {
+      setSelectedId(pending[0]?.id ?? "");
+    }
+  }, [pending, selectedId]);
 
   useEffect(() => {
     if (!selected) return;
@@ -105,6 +124,21 @@ export function VerificationPage() {
         title={t("Verify delivery before finance eligibility", "形成融资资格前复核交奶记录")}
         description={t("The cooperative office reweighs, checks quality, and confirms the payable. Field drafts never trigger an advance.", "合作社办公室重新称量、检查质量并确认应付款；现场草稿绝不会直接触发垫款。")}
       />
+
+      {isImportedBatchView ? (
+        <section className="ai-queue-banner" role="status">
+          <span className="ai-queue-banner__icon">
+            <Sparkle size={21} weight="fill" />
+          </span>
+          <div>
+            <strong>{t(`${importedPending.length} AI-extracted drafts are ready for office review`, `${importedPending.length} 条 AI 提取草稿等待办公室复核`)}</strong>
+            <p>{t(`Showing batch ${requestedBatchId}. These records are still drafts and cannot create payables or LOOP offers yet.`, `当前仅显示批次 ${requestedBatchId}。这些记录仍是草稿，尚不能形成应付款或 LOOP 垫款方案。`)}</p>
+          </div>
+          <Button appearance="secondary" onClick={() => setSearchParams({})}>
+            {t(`Show all ${allPending.length} pending`, `显示全部 ${allPending.length} 条待复核记录`)}
+          </Button>
+        </section>
+      ) : null}
 
       {pending.length === 0 && !confirmation ? (
         <section className="surface empty-state">
@@ -157,6 +191,11 @@ export function VerificationPage() {
                       <small>
                         {collection.id}, {collection.fieldLitres} L
                       </small>
+                      {collection.source === "AI extraction" ? (
+                        <span className="verification-source-badge">
+                          <Sparkle size={12} weight="fill" /> {t("AI extracted", "AI 提取")}
+                        </span>
+                      ) : null}
                     </span>
                     <StatusBadge status={collection.status} />
                   </button>
@@ -199,7 +238,14 @@ export function VerificationPage() {
               <form onSubmit={submitVerification}>
                 <div className="detail-header">
                   <div>
-                    <span>{selected?.id}</span>
+                    <div className="detail-header__meta">
+                      <span>{selected?.id}</span>
+                      {selected?.source === "AI extraction" ? (
+                        <span className="verification-source-badge">
+                          <Sparkle size={12} weight="fill" /> {t("AI extracted", "AI 提取")}
+                        </span>
+                      ) : null}
+                    </div>
                     <h2>{farmer?.name}</h2>
                     <p>
                       {farmer?.memberNumber}, {selected ? localizeRoute(selected.route, language) : ""}. {t("Collected by", "采集人：")} {selected?.agentName}.
@@ -214,12 +260,14 @@ export function VerificationPage() {
                       <ClipboardText size={20} />
                     </span>
                     <span>
-                      <small>{t("Original field record", "原始现场记录")}</small>
+                      <small>{selected?.source === "AI extraction" ? t("Original AI-extracted draft", "原始 AI 提取草稿") : t("Original field record", "原始现场记录")}</small>
                       <strong>{selected?.fieldLitres} {t("litres", "升")}</strong>
                     </span>
                   </div>
                   <p>
-                    {t("This value remains immutable for audit, even when the office confirms a different amount.", "即使办公室确认了不同数量，该原始值也不会被覆盖，以便审计。")}
+                    {selected?.source === "AI extraction"
+                      ? t(`Imported from ${selected.importBatchId}. The extracted value stays immutable for audit even if the office confirms a different amount.`, `导入自 ${selected.importBatchId}。即使办公室确认了不同数量，AI 提取原值也不会被覆盖，以便审计。`)
+                      : t("This value remains immutable for audit, even when the office confirms a different amount.", "即使办公室确认了不同数量，该原始值也不会被覆盖，以便审计。")}
                   </p>
                 </div>
 

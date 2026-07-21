@@ -6,6 +6,7 @@ export type CollectionStatus =
   | "Disputed";
 export type AdvanceStatus = "Disbursed" | "Repaid" | "Suspended";
 export type CallbackStatus = "Received" | "Pending" | "Failed";
+export type CollectionSource = "Field app" | "AI extraction";
 
 export interface Farmer {
   id: string;
@@ -32,6 +33,8 @@ export interface MilkCollection {
   verifiedAt?: string;
   adjustmentReason?: string;
   syncStatus: "Synced" | "Queued";
+  source?: CollectionSource;
+  importBatchId?: string;
 }
 
 export interface Advance {
@@ -68,6 +71,8 @@ export interface DraftCollectionInput {
   litres: number;
   route: string;
   agentName: string;
+  source?: CollectionSource;
+  importBatchId?: string;
 }
 
 export interface VerificationInput {
