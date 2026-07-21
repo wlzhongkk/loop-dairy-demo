@@ -24,7 +24,6 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 const navItems = [
   { to: "/", en: "Overview", zh: "运营总览", icon: House },
-  { to: "/ai-workbench", en: "AI workbench", zh: "AI 工作台", icon: Sparkle },
   { to: "/collections", en: "Field collection", zh: "现场收奶", icon: DeviceMobile },
   { to: "/verification", en: "Verification", zh: "交奶复核", icon: CheckSquare },
   { to: "/payables", en: "Farmer payables", zh: "奶农应付款", icon: Receipt },
@@ -32,11 +31,12 @@ const navItems = [
   { to: "/advances", en: "Advances", zh: "垫款记录", icon: Bank },
   { to: "/loop-integration", en: "LOOP integration", zh: "LOOP 集成", icon: ArrowsLeftRight },
   { to: "/settlement", en: "Settlement", zh: "结算清分", icon: ListChecks },
+  { to: "/ai-workbench", en: "Paper import · Optional", zh: "纸质导入 · 可选", icon: Sparkle },
 ];
 
 const titleMap: Record<string, { en: string; zh: string }> = {
   "/": { en: "Operations overview", zh: "运营总览" },
-  "/ai-workbench": { en: "AI workbench", zh: "AI 工作台" },
+  "/ai-workbench": { en: "Optional paper import", zh: "可选纸质导入" },
   "/collections": { en: "Field collection app", zh: "现场收奶应用" },
   "/verification": { en: "Delivery verification", zh: "交奶复核" },
   "/payables": { en: "Farmer payables", zh: "奶农应付款" },
@@ -140,7 +140,7 @@ export function AppShell() {
                     icon={<Sparkle size={18} />}
                     onClick={() => navigate("/ai-workbench")}
                   >
-                    {t("AI workbench", "AI 工作台")}
+                    {t("Optional paper import", "可选纸质导入")}
                   </MenuItem>
                   <MenuItem
                     icon={<ClipboardText size={18} />}

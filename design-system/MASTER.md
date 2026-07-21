@@ -47,6 +47,7 @@ Trust-first B2B operations product for dairy cooperatives and financial stakehol
 
 ## AI concept handling
 
+- Field-app capture is the standard operating path. Paper import is an optional transition, historical-backfill, and recovery path; never imply duplicate entry.
 - Paper-ledger extraction is a deterministic concept interaction, not production OCR.
 - AI operations insights are generated from visible sample data and remain explainable.
 - AI never confirms a delivery, changes a payable, or makes a LOOP credit decision.

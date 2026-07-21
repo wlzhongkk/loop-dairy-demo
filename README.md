@@ -10,7 +10,7 @@ Interactive frontend demo for the proposed KiliMax and LOOP dairy workflow.
 4. The farmer opts in through a USSD simulation.
 5. LOOP returns a loan-disbursement callback.
 6. The cooperative runs settlement check-off and reconciliation.
-7. An AI concept workbench turns a paper ledger into reviewable drafts and prioritizes operational exceptions.
+7. An optional AI concept helps paper-based cooperatives migrate, backfill, or recover records as reviewable drafts; it is not a duplicate-entry step beside the field app.
 
 ## Run locally
 
@@ -43,6 +43,6 @@ The **Demo guide** now includes a page-by-page English or Chinese word-for-word 
 - No fixed 20-day term is modeled.
 - Legal guarantee and shortfall responsibility are not modeled.
 - Callback fields are illustrative and are not a final LOOP API contract.
-- AI extraction and insights are concept interactions based on sample data, not production OCR or credit models.
+- Field-app capture is the standard path. AI extraction is an optional transition, backfill, and recovery concept based on sample data—not duplicate entry, production OCR, or a credit model.
 
 These assumptions are visible inside the demo and remain configurable pending written LOOP product and API rules.
