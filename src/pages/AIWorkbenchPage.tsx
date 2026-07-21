@@ -18,6 +18,7 @@ import { useDemo } from "../store/DemoContext";
 import { useLanguage } from "../i18n/LanguageContext";
 
 type ExtractionStage = "ready" | "processing" | "review" | "imported";
+const AI_BATCH_ID = "AI-1607-NORTH-01";
 
 const extractedRows = [
   {
@@ -59,6 +60,7 @@ export function AIWorkbenchPage() {
   const navigate = useNavigate();
   const [stage, setStage] = useState<ExtractionStage>("ready");
   const [lowConfidenceConfirmed, setLowConfidenceConfirmed] = useState(false);
+  const [queueBeforeImport, setQueueBeforeImport] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
 
   useEffect(
@@ -89,6 +91,17 @@ export function AIWorkbenchPage() {
     return { pending, confirmed, adjustedLitres, pendingKyc, outstanding };
   }, [state]);
 
+  const importedBatch = useMemo(
+    () =>
+      state.collections.filter(
+        (item) => item.importBatchId === AI_BATCH_ID,
+      ),
+    [state.collections],
+  );
+
+  const currentFlowStep =
+    stage === "ready" ? 1 : stage === "processing" ? 2 : stage === "review" ? 3 : 4;
+
   const runExtraction = () => {
     setStage("processing");
     setLowConfidenceConfirmed(false);
@@ -99,16 +112,30 @@ export function AIWorkbenchPage() {
   };
 
   const importDrafts = () => {
+    setQueueBeforeImport(brief.pending.length - importedBatch.length);
     extractedRows.forEach((row) => {
       addDraftCollection({
         farmerId: row.farmerId,
         litres: row.litres,
         route: row.route,
         agentName: row.agentName,
+        source: "AI extraction",
+        importBatchId: AI_BATCH_ID,
       });
     });
     setStage("imported");
   };
+
+  const reviewImportedDrafts = () => {
+    navigate(`/verification?source=ai&batch=${encodeURIComponent(AI_BATCH_ID)}`);
+  };
+
+  const flowSteps = [
+    t("Paper source", "纸质单据"),
+    t("AI drafts", "AI 草稿"),
+    t("Human check", "人工确认"),
+    t("Verification queue", "复核队列"),
+  ];
 
   return (
     <div className="page ai-page">
@@ -133,6 +160,26 @@ export function AIWorkbenchPage() {
           </p>
         </div>
       </section>
+
+      <ol className="ai-flow-rail" aria-label={t("AI-assisted import flow", "AI 辅助导入流程")}>
+        {flowSteps.map((label, index) => {
+          const stepNumber = index + 1;
+          const isComplete = stepNumber < currentFlowStep;
+          const isCurrent = stepNumber === currentFlowStep;
+          return (
+            <li
+              className={`ai-flow-rail__step${isComplete ? " ai-flow-rail__step--complete" : ""}${isCurrent ? " ai-flow-rail__step--current" : ""}`}
+              aria-current={isCurrent ? "step" : undefined}
+              key={label}
+            >
+              <span className="ai-flow-rail__number">
+                {isComplete ? <CheckCircle size={17} weight="fill" /> : stepNumber}
+              </span>
+              <span>{label}</span>
+            </li>
+          );
+        })}
+      </ol>
 
       <div className="ai-workbench-grid">
         <section className="surface ai-ledger-panel">
@@ -271,8 +318,8 @@ export function AIWorkbenchPage() {
                 })}
               </div>
 
-              <div className="ai-extraction-actions">
-                {stage === "review" ? (
+              {stage === "review" ? (
+                <div className="ai-extraction-actions">
                   <Button
                     appearance="primary"
                     icon={<CheckCircle size={17} />}
@@ -281,22 +328,42 @@ export function AIWorkbenchPage() {
                   >
                     {t("Approve and import 3 drafts", "批准并导入 3 条草稿")}
                   </Button>
-                ) : (
+                  <span>{t("Approval stays disabled until the uncertain value is checked.", "在不确定数值被确认前，批准按钮保持禁用。")}</span>
+                </div>
+              ) : (
+                <div className="ai-import-success" role="status">
+                  <span className="ai-import-success__icon">
+                    <CheckCircle size={22} weight="fill" />
+                  </span>
+                  <div>
+                    <span className="ai-import-success__eyebrow">{t("Batch imported", "批次已导入")}</span>
+                    <h3>{t("3 drafts are now waiting for cooperative verification", "3 条草稿已进入合作社复核队列")}</h3>
+                    <p>{t("No payable or LOOP offer has been created. Office confirmation is still required.", "尚未形成应付款或 LOOP 垫款方案，仍需办公室确认。")}</p>
+                  </div>
+                  <div className="ai-import-success__metrics" aria-label={t("Import result", "导入结果")}>
+                    <span>
+                      <small>{t("Review queue", "复核队列")}</small>
+                      <strong>{queueBeforeImport ?? brief.pending.length - importedBatch.length} → {brief.pending.length}</strong>
+                    </span>
+                    <span>
+                      <small>{t("Source batch", "来源批次")}</small>
+                      <strong>{AI_BATCH_ID}</strong>
+                    </span>
+                    <span>
+                      <small>{t("Finance status", "融资状态")}</small>
+                      <strong>{t("Draft only", "仅为草稿")}</strong>
+                    </span>
+                  </div>
                   <Button
                     appearance="primary"
                     icon={<ArrowRight size={17} />}
                     iconPosition="after"
-                    onClick={() => navigate("/verification")}
+                    onClick={reviewImportedDrafts}
                   >
-                    {t("Review in verification queue", "前往复核队列")}
+                    {t("Review the 3 new records", "查看刚导入的 3 条记录")}
                   </Button>
-                )}
-                <span>
-                  {stage === "imported"
-                    ? t("Imported as drafts. Cooperative verification is still required.", "已作为草稿导入，仍需合作社复核。")
-                    : t("Approval stays disabled until the uncertain value is checked.", "在不确定数值被确认前，批准按钮保持禁用。")}
-                </span>
-              </div>
+                </div>
+              )}
             </>
           ) : null}
         </section>
@@ -310,8 +377,22 @@ export function AIWorkbenchPage() {
             <p>{t("Prioritized from the current sample state, with evidence shown.", "根据当前示例状态排定优先级，并展示依据。")}</p>
           </div>
           <span className="ai-brief-header__time">
-            <Sparkle size={15} weight="fill" /> {t("Generated from live demo state", "根据实时演示状态生成")}
+            <Sparkle size={15} weight="fill" /> {stage === "imported"
+              ? t("Updated after AI batch import", "AI 批次导入后已更新")
+              : t("Generated from all live demo data", "根据全部实时演示数据生成")}
           </span>
+        </div>
+
+        <div className={`ai-brief-scope${stage === "imported" ? " ai-brief-scope--updated" : ""}`}>
+          <Brain size={19} />
+          <div>
+            <strong>{stage === "imported" ? t("The review queue changed because of this batch", "本批次已更新复核队列") : t("This brief reads the whole cooperative state", "本简报读取合作社整体状态")}</strong>
+            <p>
+              {stage === "imported"
+                ? t("The imported paper sheet added 3 drafts. KYC and quantity signals below still come from the cooperative's wider demo data.", "这张纸质单据新增了 3 条草稿；下方 KYC 与数量差异信号仍来自合作社的整体演示数据。")
+                : t("KYC and quantity signals are not limited to the paper sheet above; they come from the current sample dataset.", "KYC 与数量差异信号不限于上方纸质单据，而是来自当前全部示例数据。")}
+            </p>
+          </div>
         </div>
 
         <div className="ai-brief-layout">
@@ -324,6 +405,11 @@ export function AIWorkbenchPage() {
               <div>
                 <span className="ai-insight__eyebrow">{t("Verify before financing", "融资前先复核")}</span>
                 <h3>{t(`${brief.pending.length} collection records still need office review`, `仍有 ${brief.pending.length} 条收奶记录等待办公室复核`)}</h3>
+                <span className="ai-insight__source">
+                  {stage === "imported"
+                    ? t(`Live queue · +${importedBatch.length} from ${AI_BATCH_ID}`, `实时队列 · ${AI_BATCH_ID} 新增 ${importedBatch.length} 条`)
+                    : t("Source · live verification queue", "来源 · 实时复核队列")}
+                </span>
                 <p>
                   {t("These field quantities cannot create finance-ready payables until the cooperative confirms quantity and quality.", "在合作社确认数量和质量前，这些现场数量不能形成可融资应付款。")}
                 </p>
@@ -341,6 +427,7 @@ export function AIWorkbenchPage() {
               <div>
                 <span className="ai-insight__eyebrow">{t("Eligibility blocker", "资格阻塞")}</span>
                 <h3>{t(`${brief.pendingKyc.length} farmer profile has pending KYC`, `${brief.pendingKyc.length} 个奶农档案的 KYC 待完成`)}</h3>
+                <span className="ai-insight__source">{t("Source · farmer profile data", "来源 · 奶农档案数据")}</span>
                 <p>
                   {t("Amina Njeri has recorded milk value but cannot receive a LOOP offer until onboarding is completed.", "Amina Njeri 已有交奶价值记录，但在完成准入前无法获得 LOOP 垫款方案。")}
                 </p>
@@ -358,6 +445,7 @@ export function AIWorkbenchPage() {
               <div>
                 <span className="ai-insight__eyebrow">{t("Quantity pattern", "数量模式")}</span>
                 <h3>{t(`${brief.adjustedLitres} L adjusted across confirmed records`, `确认记录中累计调整 ${brief.adjustedLitres} 升`)}</h3>
+                <span className="ai-insight__source">{t(`Source · ${brief.confirmed.length} confirmed records`, `来源 · ${brief.confirmed.length} 条确认记录`)}</span>
                 <p>
                   {t("Preserve adjustment reasons and monitor whether the variance repeats by agent or route before treating it as an operational risk.", "保留调整原因，并观察差异是否按现场人员或路线重复出现，再判断是否属于运营风险。")}
                 </p>
@@ -378,6 +466,10 @@ export function AIWorkbenchPage() {
               <div>
                 <dt>{t("Milk records", "收奶记录")}</dt>
                 <dd>{state.collections.length}</dd>
+              </div>
+              <div>
+                <dt>{t("AI batch drafts", "AI 批次草稿")}</dt>
+                <dd>{stage === "imported" ? importedBatch.length : "—"}</dd>
               </div>
               <div>
                 <dt>{t("Farmer profiles", "奶农档案")}</dt>
