@@ -6,12 +6,21 @@ import {
   Info,
   ListChecks,
   Phone,
+  Sparkle,
 } from "@phosphor-icons/react";
 import { Button } from "@fluentui/react-components";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 
 const walkthrough = [
+  {
+    title: "Lead with the AI concept",
+    description:
+      "Turn a sample paper ledger into reviewable drafts, then show an explainable morning operations brief.",
+    path: "/ai-workbench",
+    action: "Open AI workbench",
+    icon: Sparkle,
+  },
   {
     title: "Capture a field draft",
     description:

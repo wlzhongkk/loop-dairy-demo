@@ -10,6 +10,7 @@ Interactive frontend demo for the proposed KiliMax and LOOP dairy workflow.
 4. The farmer opts in through a USSD simulation.
 5. LOOP returns a loan-disbursement callback.
 6. The cooperative runs settlement check-off and reconciliation.
+7. An AI concept workbench turns a paper ledger into reviewable drafts and prioritizes operational exceptions.
 
 ## Run locally
 
@@ -38,5 +39,6 @@ The application stores demo progress in browser local storage. Use **Reset sampl
 - No fixed 20-day term is modeled.
 - Legal guarantee and shortfall responsibility are not modeled.
 - Callback fields are illustrative and are not a final LOOP API contract.
+- AI extraction and insights are concept interactions based on sample data, not production OCR or credit models.
 
 These assumptions are visible inside the demo and remain configurable pending written LOOP product and API rules.

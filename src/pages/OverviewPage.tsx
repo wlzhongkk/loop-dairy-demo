@@ -5,6 +5,7 @@ import {
   Clock,
   Drop,
   Receipt,
+  Sparkle,
   WarningCircle,
 } from "@phosphor-icons/react";
 import { Button } from "@fluentui/react-components";
@@ -51,6 +52,24 @@ export function OverviewPage() {
           </Button>
         }
       />
+
+      <section className="ai-overview-strip">
+        <div className="ai-overview-strip__icon">
+          <Sparkle size={20} weight="fill" />
+        </div>
+        <div>
+          <strong>New concept: AI-assisted cooperative operations</strong>
+          <span>Digitize paper milk sheets and surface explainable exceptions.</span>
+        </div>
+        <Button
+          appearance="subtle"
+          icon={<ArrowRight size={16} />}
+          iconPosition="after"
+          onClick={() => navigate("/ai-workbench")}
+        >
+          Open AI workbench
+        </Button>
+      </section>
 
       <section className="metrics-grid" aria-label="Key metrics">
         <Metric

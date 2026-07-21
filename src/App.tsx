@@ -7,6 +7,11 @@ const OverviewPage = lazy(() =>
     default: module.OverviewPage,
   })),
 );
+const AIWorkbenchPage = lazy(() =>
+  import("./pages/AIWorkbenchPage").then((module) => ({
+    default: module.AIWorkbenchPage,
+  })),
+);
 const CollectionsPage = lazy(() =>
   import("./pages/CollectionsPage").then((module) => ({
     default: module.CollectionsPage,
@@ -63,6 +68,7 @@ export function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/" element={<Suspense fallback={<RouteLoading />}><OverviewPage /></Suspense>} />
+        <Route path="/ai-workbench" element={<Suspense fallback={<RouteLoading />}><AIWorkbenchPage /></Suspense>} />
         <Route path="/collections" element={<Suspense fallback={<RouteLoading />}><CollectionsPage /></Suspense>} />
         <Route path="/verification" element={<Suspense fallback={<RouteLoading />}><VerificationPage /></Suspense>} />
         <Route path="/payables" element={<Suspense fallback={<RouteLoading />}><PayablesPage /></Suspense>} />

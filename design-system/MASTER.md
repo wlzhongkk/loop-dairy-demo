@@ -17,6 +17,7 @@ Trust-first B2B operations product for dairy cooperatives and financial stakehol
 3. The field experience is touch-first. The office experience is data-dense.
 4. Financial assumptions must be labeled as demo assumptions.
 5. One primary action per screen.
+6. AI prepares draft data and recommendations; cooperative staff confirm operational truth.
 
 ## Visual language
 
@@ -43,3 +44,10 @@ Trust-first B2B operations product for dairy cooperatives and financial stakehol
 - No fixed 20-day term is modeled.
 - Legal guarantee and shortfall responsibility are not modeled.
 - These rules remain configurable until LOOP supplies written product rules.
+
+## AI concept handling
+
+- Paper-ledger extraction is a deterministic concept interaction, not production OCR.
+- AI operations insights are generated from visible sample data and remain explainable.
+- AI never confirms a delivery, changes a payable, or makes a LOOP credit decision.
+- No model accuracy, fraud-detection performance, or production readiness is claimed.

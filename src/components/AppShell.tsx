@@ -13,6 +13,7 @@ import {
   ListChecks,
   Phone,
   Receipt,
+  Sparkle,
 } from "@phosphor-icons/react";
 import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger } from "@fluentui/react-components";
 import { useEffect } from "react";
@@ -21,6 +22,7 @@ import { useDemo } from "../store/DemoContext";
 
 const navItems = [
   { to: "/", label: "Overview", icon: House },
+  { to: "/ai-workbench", label: "AI workbench", icon: Sparkle },
   { to: "/collections", label: "Field collection", icon: DeviceMobile },
   { to: "/verification", label: "Verification", icon: CheckSquare },
   { to: "/payables", label: "Farmer payables", icon: Receipt },
@@ -32,6 +34,7 @@ const navItems = [
 
 const titleMap: Record<string, string> = {
   "/": "Operations overview",
+  "/ai-workbench": "AI workbench",
   "/collections": "Field collection app",
   "/verification": "Delivery verification",
   "/payables": "Farmer payables",
@@ -118,6 +121,12 @@ export function AppShell() {
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
+                  <MenuItem
+                    icon={<Sparkle size={18} />}
+                    onClick={() => navigate("/ai-workbench")}
+                  >
+                    AI workbench
+                  </MenuItem>
                   <MenuItem
                     icon={<ClipboardText size={18} />}
                     onClick={() => navigate("/")}
