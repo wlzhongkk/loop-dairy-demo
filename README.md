@@ -32,6 +32,8 @@ Open `http://127.0.0.1:4173`.
 
 The application stores demo progress in browser local storage. Use **Reset sample data** in the navigation to restart the flow.
 
+The interface supports English and Simplified Chinese. Every new browser load starts in English; the language switch is session-only so a customer demo never inherits an internal Chinese preference.
+
 ## Important assumptions
 
 - Maximum advance is shown as 50% of confirmed payable.

@@ -6,6 +6,7 @@ import ReactDOM from "react-dom/client";
 import { FluentProvider, webLightTheme, type Theme } from "@fluentui/react-components";
 import { HashRouter } from "react-router-dom";
 import { App } from "./App";
+import { LanguageProvider } from "./i18n/LanguageContext";
 import { DemoProvider } from "./store/DemoContext";
 import "./styles.css";
 
@@ -36,9 +37,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <FluentProvider theme={dairyTheme}>
       <HashRouter>
-        <DemoProvider>
-          <App />
-        </DemoProvider>
+        <LanguageProvider>
+          <DemoProvider>
+            <App />
+          </DemoProvider>
+        </LanguageProvider>
       </HashRouter>
     </FluentProvider>
   </React.StrictMode>,

@@ -248,6 +248,11 @@ strong {
   gap: 16px;
 }
 
+.language-switch {
+  min-width: 66px;
+  font-weight: 700;
+}
+
 .user-chip {
   gap: 10px;
 }
@@ -2697,6 +2702,23 @@ strong {
 
   .topbar__actions [class*="fui-Button"] {
     max-width: 190px;
+  }
+
+  .topbar__actions {
+    gap: 4px;
+  }
+
+  .language-switch {
+    min-width: 58px;
+  }
+
+  .experience-switch {
+    min-width: 40px;
+    padding-inline: 10px;
+  }
+
+  .experience-switch .fui-Button__content {
+    display: none;
   }
 
   .page {

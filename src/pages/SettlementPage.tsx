@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { useDemo } from "../store/DemoContext";
+import { useLanguage } from "../i18n/LanguageContext";
 
 function formatKes(value: number) {
   return `KES ${value.toLocaleString("en-KE")}`;
@@ -16,6 +17,7 @@ function formatKes(value: number) {
 
 export function SettlementPage() {
   const { state, settleFarmer } = useDemo();
+  const { t } = useLanguage();
   const eligibleFarmers = useMemo(
     () =>
       state.farmers.filter((farmer) =>
@@ -46,23 +48,23 @@ export function SettlementPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Run check-off before paying the farmer balance"
-        description="The cooperative reconciles LOOP principal against the confirmed payable, then releases the remaining milk proceeds."
+        title={t("Run check-off before paying the farmer balance", "支付奶农余额前完成代扣")}
+        description={t("The cooperative reconciles LOOP principal against the confirmed payable, then releases the remaining milk proceeds.", "合作社用已确认应付款核对 LOOP 垫款本金，随后向奶农支付剩余奶款。")}
       />
 
       {eligibleFarmers.length === 0 ? (
         <section className="surface empty-state">
           <Receipt size={50} />
-          <h2>No advance is ready for settlement</h2>
-          <p>Create a farmer advance through the USSD demo first.</p>
+          <h2>{t("No advance is ready for settlement", "暂无可结算垫款")}</h2>
+          <p>{t("Create a farmer advance through the USSD demo first.", "请先通过 USSD 演示创建一笔奶农垫款。")}</p>
           <Button appearance="primary" onClick={() => window.location.assign("#/ussd")}>
-            Open farmer USSD
+            {t("Open farmer USSD", "打开奶农 USSD")}
           </Button>
         </section>
       ) : (
         <>
           <section className="settlement-selector">
-            <Field label="Farmer settlement">
+            <Field label={t("Farmer settlement", "奶农结算")}>
               <Select
                 value={farmerId}
                 onChange={(event) => setFarmerId(event.target.value)}
@@ -81,30 +83,30 @@ export function SettlementPage() {
             <section className="surface statement-panel">
               <div className="statement-header">
                 <div>
-                  <span>Farmer statement</span>
+                  <span>{t("Farmer statement", "奶农结算单")}</span>
                   <h2>{farmer?.name}</h2>
-                  <p>July 2026 settlement cycle</p>
+                  <p>{t("July 2026 settlement cycle", "2026 年 7 月结算周期")}</p>
                 </div>
                 <div className="statement-mark">GD</div>
               </div>
 
               <div className="statement-lines">
                 <div>
-                  <span>Confirmed milk payable</span>
+                  <span>{t("Confirmed milk payable", "确认奶款应付")}</span>
                   <strong>{formatKes(originalPayable)}</strong>
                 </div>
                 <div>
-                  <span>LOOP advance principal</span>
+                  <span>{t("LOOP advance principal", "LOOP 垫款本金")}</span>
                   <strong className="deduction">-{formatKes(advances.reduce((sum, item) => sum + item.grossAmount, 0))}</strong>
                 </div>
                 <div>
-                  <span>Other cooperative deductions</span>
+                  <span>{t("Other cooperative deductions", "其他合作社扣款")}</span>
                   <strong>{formatKes(0)}</strong>
                 </div>
               </div>
 
               <div className="statement-total">
-                <span>Balance paid by cooperative</span>
+                <span>{t("Balance paid by cooperative", "合作社支付余额")}</span>
                 <strong>
                   {formatKes(
                     settled
@@ -118,26 +120,26 @@ export function SettlementPage() {
             <section className="surface reconciliation-panel">
               <div className="section-heading">
                 <div>
-                  <h2>Reconciliation summary</h2>
-                  <p>How the farmer&apos;s cash outcome is assembled.</p>
+                  <h2>{t("Reconciliation summary", "对账汇总")}</h2>
+                  <p>{t("How the farmer's cash outcome is assembled.", "奶农最终现金收入的组成。")}</p>
                 </div>
               </div>
 
               <div className="reconciliation-metrics">
                 <div>
-                  <span>Net received upfront</span>
+                  <span>{t("Net received upfront", "前期净到账")}</span>
                   <strong>{formatKes(netUpfront)}</strong>
                 </div>
                 <div>
-                  <span>Facility fee withheld upfront</span>
+                  <span>{t("Facility fee withheld upfront", "前置扣除服务费")}</span>
                   <strong>{formatKes(fees)}</strong>
                 </div>
                 <div>
-                  <span>Cooperative pays at settlement</span>
+                  <span>{t("Cooperative pays at settlement", "合作社结算支付")}</span>
                   <strong>{formatKes(settled ? currentPayable : farmerSettlement)}</strong>
                 </div>
                 <div className="reconciliation-metrics__total">
-                  <span>Total cash received by farmer</span>
+                  <span>{t("Total cash received by farmer", "奶农累计收到现金")}</span>
                   <strong>
                     {formatKes(netUpfront + (settled ? currentPayable : farmerSettlement))}
                   </strong>
@@ -147,9 +149,7 @@ export function SettlementPage() {
               <div className="assumption-note assumption-note--compact">
                 <Info size={19} weight="fill" />
                 <p>
-                  Fee handling is a demo assumption. Other cooperative
-                  deductions are intentionally set to zero until real rules are
-                  supplied.
+                  {t("Fee handling is a demo assumption. Other cooperative deductions are intentionally set to zero until real rules are supplied.", "费用处理属于演示假设。在获得真实规则前，其他合作社扣款暂设为零。")}
                 </p>
               </div>
 
@@ -161,7 +161,7 @@ export function SettlementPage() {
                 disabled={settled || outstanding === 0}
                 onClick={() => settleFarmer(farmerId)}
               >
-                {settled ? "Reconciliation completed" : "Run check-off and reconcile"}
+                {settled ? t("Reconciliation completed", "对账已完成") : t("Run check-off and reconcile", "执行代扣并对账")}
               </Button>
             </section>
           </div>

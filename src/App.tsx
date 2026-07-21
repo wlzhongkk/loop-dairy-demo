@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
+import { useLanguage } from "./i18n/LanguageContext";
 
 const OverviewPage = lazy(() =>
   import("./pages/OverviewPage").then((module) => ({
@@ -54,8 +55,9 @@ const DemoGuidePage = lazy(() =>
 );
 
 function RouteLoading() {
+  const { t } = useLanguage();
   return (
-    <div className="route-loading" role="status" aria-label="Loading page">
+    <div className="route-loading" role="status" aria-label={t("Loading page", "页面加载中")}>
       <span />
       <span />
       <span />

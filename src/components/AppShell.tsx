@@ -14,39 +14,42 @@ import {
   Phone,
   Receipt,
   Sparkle,
+  Translate,
 } from "@phosphor-icons/react";
 import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger } from "@fluentui/react-components";
 import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDemo } from "../store/DemoContext";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const navItems = [
-  { to: "/", label: "Overview", icon: House },
-  { to: "/ai-workbench", label: "AI workbench", icon: Sparkle },
-  { to: "/collections", label: "Field collection", icon: DeviceMobile },
-  { to: "/verification", label: "Verification", icon: CheckSquare },
-  { to: "/payables", label: "Farmer payables", icon: Receipt },
-  { to: "/ussd", label: "Farmer USSD", icon: Phone },
-  { to: "/advances", label: "Advances", icon: Bank },
-  { to: "/loop-integration", label: "LOOP integration", icon: ArrowsLeftRight },
-  { to: "/settlement", label: "Settlement", icon: ListChecks },
+  { to: "/", en: "Overview", zh: "运营总览", icon: House },
+  { to: "/ai-workbench", en: "AI workbench", zh: "AI 工作台", icon: Sparkle },
+  { to: "/collections", en: "Field collection", zh: "现场收奶", icon: DeviceMobile },
+  { to: "/verification", en: "Verification", zh: "交奶复核", icon: CheckSquare },
+  { to: "/payables", en: "Farmer payables", zh: "奶农应付款", icon: Receipt },
+  { to: "/ussd", en: "Farmer USSD", zh: "奶农 USSD", icon: Phone },
+  { to: "/advances", en: "Advances", zh: "垫款记录", icon: Bank },
+  { to: "/loop-integration", en: "LOOP integration", zh: "LOOP 集成", icon: ArrowsLeftRight },
+  { to: "/settlement", en: "Settlement", zh: "结算清分", icon: ListChecks },
 ];
 
-const titleMap: Record<string, string> = {
-  "/": "Operations overview",
-  "/ai-workbench": "AI workbench",
-  "/collections": "Field collection app",
-  "/verification": "Delivery verification",
-  "/payables": "Farmer payables",
-  "/ussd": "Farmer USSD",
-  "/advances": "Farmer advances",
-  "/loop-integration": "LOOP integration",
-  "/settlement": "Settlement and check-off",
-  "/guide": "Demo guide",
+const titleMap: Record<string, { en: string; zh: string }> = {
+  "/": { en: "Operations overview", zh: "运营总览" },
+  "/ai-workbench": { en: "AI workbench", zh: "AI 工作台" },
+  "/collections": { en: "Field collection app", zh: "现场收奶应用" },
+  "/verification": { en: "Delivery verification", zh: "交奶复核" },
+  "/payables": { en: "Farmer payables", zh: "奶农应付款" },
+  "/ussd": { en: "Farmer USSD", zh: "奶农 USSD" },
+  "/advances": { en: "Farmer advances", zh: "奶农垫款" },
+  "/loop-integration": { en: "LOOP integration", zh: "LOOP 集成" },
+  "/settlement": { en: "Settlement and check-off", zh: "结算与代扣" },
+  "/guide": { en: "Demo guide", zh: "演示指南" },
 };
 
 export function AppShell() {
   const { resetDemo } = useDemo();
+  const { language, setLanguage, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -65,11 +68,11 @@ export function AppShell() {
           </div>
           <div>
             <strong>Co-op Milk</strong>
-            <span>powered by KiliMax</span>
+            <span>{t("powered by KiliMax", "由 KiliMax 提供")}</span>
           </div>
         </div>
 
-        <nav className="sidebar__nav" aria-label="Primary navigation">
+        <nav className="sidebar__nav" aria-label={t("Primary navigation", "主导航")}>
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -82,7 +85,7 @@ export function AppShell() {
                 }
               >
                 <Icon size={20} weight="regular" />
-                <span>{item.label}</span>
+                <span>{t(item.en, item.zh)}</span>
               </NavLink>
             );
           })}
@@ -91,11 +94,11 @@ export function AppShell() {
         <div className="sidebar__footer">
           <NavLink to="/guide" className="nav-item">
             <BookOpenText size={20} />
-            <span>Demo guide</span>
+            <span>{t("Demo guide", "演示指南")}</span>
           </NavLink>
           <button className="reset-button" type="button" onClick={resetDemo}>
             <ArrowCounterClockwise size={18} />
-            Reset sample data
+            {t("Reset sample data", "重置示例数据")}
           </button>
         </div>
       </aside>
@@ -104,19 +107,31 @@ export function AppShell() {
         <header className="topbar">
           <div className="topbar__location">
             <span className="topbar__mobile-title">
-              {titleMap[location.pathname] ?? "LOOP Dairy Demo"}
+              {titleMap[location.pathname]
+                ? t(titleMap[location.pathname].en, titleMap[location.pathname].zh)
+                : t("LOOP Dairy Demo", "LOOP 奶业演示")}
             </span>
             <span className="topbar__desktop-title">
               Githunguri Dairy Cooperative
             </span>
-            <span className="sample-label">Sample data</span>
+            <span className="sample-label">{t("Sample data", "示例数据")}</span>
           </div>
 
           <div className="topbar__actions">
+            <Button
+              appearance="subtle"
+              icon={<Translate size={18} />}
+              onClick={() => setLanguage(language === "en" ? "zh" : "en")}
+              aria-label={t("Switch interface to Chinese", "将界面切换为英文")}
+              title={t("Switch to Chinese", "切换为英文")}
+              className="language-switch"
+            >
+              {language === "en" ? "中文" : "EN"}
+            </Button>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <Button appearance="subtle" icon={<ChartDonut size={18} />}>
-                  Switch experience <CaretDown size={14} />
+                <Button className="experience-switch" appearance="subtle" icon={<ChartDonut size={18} />}>
+                  {t("Switch experience", "切换体验")} <CaretDown size={14} />
                 </Button>
               </MenuTrigger>
               <MenuPopover>
@@ -125,40 +140,40 @@ export function AppShell() {
                     icon={<Sparkle size={18} />}
                     onClick={() => navigate("/ai-workbench")}
                   >
-                    AI workbench
+                    {t("AI workbench", "AI 工作台")}
                   </MenuItem>
                   <MenuItem
                     icon={<ClipboardText size={18} />}
                     onClick={() => navigate("/")}
                   >
-                    Cooperative Web
+                    {t("Cooperative Web", "合作社 Web")}
                   </MenuItem>
                   <MenuItem
                     icon={<DeviceMobile size={18} />}
                     onClick={() => navigate("/collections")}
                   >
-                    Field agent app
+                    {t("Field agent app", "现场人员应用")}
                   </MenuItem>
                   <MenuItem
                     icon={<Phone size={18} />}
                     onClick={() => navigate("/ussd")}
                   >
-                    Farmer USSD
+                    {t("Farmer USSD", "奶农 USSD")}
                   </MenuItem>
                   <MenuItem
                     icon={<Bank size={18} />}
                     onClick={() => navigate("/loop-integration")}
                   >
-                    LOOP integration
+                    {t("LOOP integration", "LOOP 集成")}
                   </MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
-            <div className="user-chip" aria-label="Signed in as Faith Wambui">
+            <div className="user-chip" aria-label={t("Signed in as Faith Wambui", "当前用户 Faith Wambui")}>
               <div className="user-chip__avatar">FW</div>
               <div>
                 <strong>Faith Wambui</strong>
-                <span>Cooperative manager</span>
+                <span>{t("Cooperative manager", "合作社经理")}</span>
               </div>
             </div>
           </div>

@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { useDemo } from "../store/DemoContext";
+import { useLanguage } from "../i18n/LanguageContext";
 
 function formatKes(value: number) {
   return `KES ${value.toLocaleString("en-KE")}`;
@@ -21,6 +22,7 @@ function formatKes(value: number) {
 
 export function PayablesPage() {
   const { state, getOutstandingAdvance, getEligibleAdvance } = useDemo();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
@@ -37,8 +39,8 @@ export function PayablesPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Convert confirmed deliveries into farmer payables"
-        description="The cooperative owns the delivery and payable records. LOOP owns eligibility, the loan, disbursement, and repayment status."
+        title={t("Convert confirmed deliveries into farmer payables", "将已确认交奶转为奶农应付款")}
+        description={t("The cooperative owns the delivery and payable records. LOOP owns eligibility, the loan, disbursement, and repayment status.", "合作社负责交奶和应付款记录；LOOP 负责资格、贷款、放款和还款状态。")}
         actions={
           <Button
             appearance="primary"
@@ -46,7 +48,7 @@ export function PayablesPage() {
             iconPosition="after"
             onClick={() => navigate("/ussd")}
           >
-            Open USSD demo
+            {t("Open USSD demo", "打开 USSD 演示")}
           </Button>
         }
       />
@@ -54,28 +56,28 @@ export function PayablesPage() {
       <section className="surface table-surface">
         <div className="table-toolbar">
           <div>
-            <h2>July farmer payables</h2>
-            <p>Confirmed balances that may support a farmer advance.</p>
+            <h2>{t("July farmer payables", "7 月奶农应付款")}</h2>
+            <p>{t("Confirmed balances that may support a farmer advance.", "可用于支持奶农垫款的已确认余额。")}</p>
           </div>
           <Input
-            aria-label="Search farmers"
+            aria-label={t("Search farmers", "搜索奶农")}
             value={search}
             onChange={(_, data) => setSearch(data.value)}
             contentBefore={<MagnifyingGlass size={18} />}
-            placeholder="Search farmer or member number"
+            placeholder={t("Search farmer or member number", "搜索奶农或会员编号")}
           />
         </div>
 
         <div className="responsive-table">
-          <Table aria-label="Farmer payables table">
+          <Table aria-label={t("Farmer payables table", "奶农应付款表")}>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Farmer</TableHeaderCell>
+                <TableHeaderCell>{t("Farmer", "奶农")}</TableHeaderCell>
                 <TableHeaderCell>KYC</TableHeaderCell>
-                <TableHeaderCell>Confirmed payable</TableHeaderCell>
-                <TableHeaderCell>Outstanding</TableHeaderCell>
-                <TableHeaderCell>Available advance</TableHeaderCell>
-                <TableHeaderCell>Action</TableHeaderCell>
+                <TableHeaderCell>{t("Confirmed payable", "确认应付款")}</TableHeaderCell>
+                <TableHeaderCell>{t("Outstanding", "未结清")}</TableHeaderCell>
+                <TableHeaderCell>{t("Available advance", "可用垫款")}</TableHeaderCell>
+                <TableHeaderCell>{t("Action", "操作")}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -134,7 +136,7 @@ export function PayablesPage() {
                         }
                         disabled={eligible <= 0}
                       >
-                        {eligible > 0 ? "Simulate offer" : "Unavailable"}
+                        {eligible > 0 ? t("Simulate offer", "模拟垫款方案") : t("Unavailable", "不可用")}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -145,15 +147,15 @@ export function PayablesPage() {
         </div>
       </section>
 
-      <section className="ownership-strip" aria-label="System ownership">
+      <section className="ownership-strip" aria-label={t("System ownership", "系统责任边界")}>
         <div>
-          <span>Cooperative source of truth</span>
-          <strong>Delivery, quality, price, farmer payable</strong>
+          <span>{t("Cooperative source of truth", "合作社数据真相源")}</span>
+          <strong>{t("Delivery, quality, price, farmer payable", "交奶、质量、价格、奶农应付款")}</strong>
         </div>
         <ArrowRight size={20} />
         <div>
-          <span>LOOP source of truth</span>
-          <strong>Eligibility, opt-in, loan, disbursement, repayment</strong>
+          <span>{t("LOOP source of truth", "LOOP 数据真相源")}</span>
+          <strong>{t("Eligibility, opt-in, loan, disbursement, repayment", "资格、主动申请、贷款、放款、还款")}</strong>
         </div>
       </section>
     </div>

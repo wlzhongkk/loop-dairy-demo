@@ -71,7 +71,7 @@ function reducer(state: DemoState, action: Action): DemoState {
         ],
         activities: [
           {
-            id: `activity-${Date.now()}`,
+            id: `activity-${collectionId}-${Date.now()}`,
             title: "Field collection submitted",
             detail: `${collectionId} recorded ${action.payload.litres} litres for ${farmer?.name ?? "a farmer"}.`,
             timestamp: nowLabel(),

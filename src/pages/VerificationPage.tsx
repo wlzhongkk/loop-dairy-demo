@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { useDemo } from "../store/DemoContext";
+import { localizeRoute, useLanguage } from "../i18n/LanguageContext";
 
 function formatKes(value: number) {
   return `KES ${value.toLocaleString("en-KE")}`;
@@ -30,6 +31,7 @@ interface ConfirmationResult {
 
 export function VerificationPage() {
   const { state, confirmCollection } = useDemo();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const pending = useMemo(
     () =>
@@ -46,7 +48,12 @@ export function VerificationPage() {
   );
   const [grade, setGrade] = useState<"A" | "B" | "Rejected">("A");
   const [price, setPrice] = useState("50");
-  const [reason, setReason] = useState("Office reweighing and quality check completed.");
+  const [reason, setReason] = useState(
+    t(
+      "Office reweighing and quality check completed.",
+      "办公室已完成重新称量和质量检查。",
+    ),
+  );
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(
     null,
   );
@@ -57,8 +64,13 @@ export function VerificationPage() {
     setConfirmedLitres(String(selected.fieldLitres));
     setGrade("A");
     setPrice("50");
-    setReason("Office reweighing and quality check completed.");
-  }, [selected?.id]);
+    setReason(
+      t(
+        "Office reweighing and quality check completed.",
+        "办公室已完成重新称量和质量检查。",
+      ),
+    );
+  }, [selected?.id, language]);
 
   function submitVerification(event: FormEvent) {
     event.preventDefault();
@@ -90,22 +102,22 @@ export function VerificationPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Verify delivery before finance eligibility"
-        description="The cooperative office reweighs, checks quality, and confirms the payable. Field drafts never trigger an advance."
+        title={t("Verify delivery before finance eligibility", "形成融资资格前复核交奶记录")}
+        description={t("The cooperative office reweighs, checks quality, and confirms the payable. Field drafts never trigger an advance.", "合作社办公室重新称量、检查质量并确认应付款；现场草稿绝不会直接触发垫款。")}
       />
 
       {pending.length === 0 && !confirmation ? (
         <section className="surface empty-state">
           <CheckCircle size={52} weight="fill" />
-          <h2>Verification queue is clear</h2>
-          <p>Create a field record to continue the demo flow.</p>
+          <h2>{t("Verification queue is clear", "复核队列已清空")}</h2>
+          <p>{t("Create a field record to continue the demo flow.", "请先创建一条现场记录以继续演示。")}</p>
           <Button
             appearance="primary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
             onClick={() => navigate("/collections")}
           >
-            Open field app
+            {t("Open field app", "打开现场应用")}
           </Button>
         </section>
       ) : (
@@ -113,10 +125,12 @@ export function VerificationPage() {
           <section className="surface verification-queue">
             <div className="section-heading section-heading--compact">
               <div>
-                <h2>Waiting for review</h2>
+                <h2>{t("Waiting for review", "等待复核")}</h2>
                 <p>
-                  {pending.length} {pending.length === 1 ? "record needs" : "records need"}{" "}
-                  an office decision.
+                  {t(
+                    `${pending.length} ${pending.length === 1 ? "record needs" : "records need"} an office decision.`,
+                    `${pending.length} 条记录需要办公室决定。`,
+                  )}
                 </p>
               </div>
             </div>
@@ -155,18 +169,20 @@ export function VerificationPage() {
             {confirmation ? (
               <div className="verification-success" role="status">
                 <CheckCircle size={48} weight="fill" />
-                <h2>Payable confirmed</h2>
+                <h2>{t("Payable confirmed", "应付款已确认")}</h2>
                 <p>
-                  {confirmation.farmerName}&apos;s delivery is now eligible for
-                  LOOP to evaluate.
+                  {t(
+                    `${confirmation.farmerName}'s delivery is now eligible for LOOP to evaluate.`,
+                    `${confirmation.farmerName} 的交奶记录现在可以交由 LOOP 评估。`,
+                  )}
                 </p>
                 <div className="confirmation-summary">
                   <span>
-                    <small>Confirmed quantity</small>
+                    <small>{t("Confirmed quantity", "确认数量")}</small>
                     <strong>{confirmation.litres} L</strong>
                   </span>
                   <span>
-                    <small>Confirmed payable</small>
+                    <small>{t("Confirmed payable", "确认应付款")}</small>
                     <strong>{formatKes(confirmation.payable)}</strong>
                   </span>
                 </div>
@@ -176,7 +192,7 @@ export function VerificationPage() {
                   iconPosition="after"
                   onClick={() => navigate("/payables")}
                 >
-                  View farmer payables
+                  {t("View farmer payables", "查看奶农应付款")}
                 </Button>
               </div>
             ) : (
@@ -186,8 +202,7 @@ export function VerificationPage() {
                     <span>{selected?.id}</span>
                     <h2>{farmer?.name}</h2>
                     <p>
-                      {farmer?.memberNumber}, {selected?.route}. Collected by{" "}
-                      {selected?.agentName}.
+                      {farmer?.memberNumber}, {selected ? localizeRoute(selected.route, language) : ""}. {t("Collected by", "采集人：")} {selected?.agentName}.
                     </p>
                   </div>
                   <StatusBadge status="Pending verification" />
@@ -199,39 +214,38 @@ export function VerificationPage() {
                       <ClipboardText size={20} />
                     </span>
                     <span>
-                      <small>Original field record</small>
-                      <strong>{selected?.fieldLitres} litres</strong>
+                      <small>{t("Original field record", "原始现场记录")}</small>
+                      <strong>{selected?.fieldLitres} {t("litres", "升")}</strong>
                     </span>
                   </div>
                   <p>
-                    This value remains immutable for audit, even when the office
-                    confirms a different amount.
+                    {t("This value remains immutable for audit, even when the office confirms a different amount.", "即使办公室确认了不同数量，该原始值也不会被覆盖，以便审计。")}
                   </p>
                 </div>
 
                 <div className="form-grid">
-                  <Field label="Office-confirmed quantity" required>
+                  <Field label={t("Office-confirmed quantity", "办公室确认数量")} required>
                     <Input
                       value={confirmedLitres}
                       onChange={(_, data) => setConfirmedLitres(data.value)}
                       type="number"
                       min={0}
-                      contentAfter="litres"
+                      contentAfter={t("litres", "升")}
                     />
                   </Field>
-                  <Field label="Quality grade" required>
+                  <Field label={t("Quality grade", "质量等级")} required>
                     <Select
                       value={grade}
                       onChange={(event) =>
                         setGrade(event.target.value as "A" | "B" | "Rejected")
                       }
                     >
-                      <option value="A">Grade A</option>
-                      <option value="B">Grade B</option>
-                      <option value="Rejected">Rejected</option>
+                      <option value="A">{t("Grade A", "A 级")}</option>
+                      <option value="B">{t("Grade B", "B 级")}</option>
+                      <option value="Rejected">{t("Rejected", "拒收")}</option>
                     </Select>
                   </Field>
-                  <Field label="Price per litre" required>
+                  <Field label={t("Price per litre", "每升价格")} required>
                     <Input
                       value={price}
                       onChange={(_, data) => setPrice(data.value)}
@@ -241,7 +255,7 @@ export function VerificationPage() {
                     />
                   </Field>
                   <div className="calculated-field">
-                    <span>Calculated payable</span>
+                    <span>{t("Calculated payable", "计算应付款")}</span>
                     <strong>{formatKes(payable)}</strong>
                   </div>
                 </div>
@@ -250,13 +264,15 @@ export function VerificationPage() {
                   <div className="variance-notice">
                     <WarningCircle size={19} weight="fill" />
                     <p>
-                      Quantity variance: {variance > 0 ? "+" : ""}
-                      {variance} L. Record a reason before confirmation.
+                      {t(
+                        `Quantity variance: ${variance > 0 ? "+" : ""}${variance} L. Record a reason before confirmation.`,
+                        `数量差异：${variance > 0 ? "+" : ""}${variance} 升。确认前请填写原因。`,
+                      )}
                     </p>
                   </div>
                 ) : null}
 
-                <Field label="Verification note" required>
+                <Field label={t("Verification note", "复核说明")} required>
                   <Textarea
                     value={reason}
                     onChange={(_, data) => setReason(data.value)}
@@ -266,10 +282,10 @@ export function VerificationPage() {
 
                 <div className="form-actions">
                   <Button type="button" appearance="secondary">
-                    Save for later
+                    {t("Save for later", "稍后处理")}
                   </Button>
                   <Button type="submit" appearance="primary">
-                    Confirm payable
+                    {t("Confirm payable", "确认应付款")}
                   </Button>
                 </div>
               </form>

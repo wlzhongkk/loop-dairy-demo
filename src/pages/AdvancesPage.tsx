@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { useDemo } from "../store/DemoContext";
+import { useLanguage } from "../i18n/LanguageContext";
 
 function formatKes(value: number) {
   return `KES ${value.toLocaleString("en-KE")}`;
@@ -19,20 +20,21 @@ function formatKes(value: number) {
 
 export function AdvancesPage() {
   const { state } = useDemo();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   return (
     <div className="page">
       <PageHeader
-        title="Track farmer advances without becoming the loan ledger"
-        description="KiliMax stores the operational reference and callback result. LOOP remains the source of truth for the loan."
+        title={t("Track farmer advances without becoming the loan ledger", "跟踪奶农垫款，但不替代贷款台账")}
+        description={t("KiliMax stores the operational reference and callback result. LOOP remains the source of truth for the loan.", "KiliMax 保存运营关联和回调结果；贷款的最终真相源仍然是 LOOP。")}
         actions={
           <Button
             appearance="primary"
             icon={<Phone size={17} />}
             onClick={() => navigate("/ussd")}
           >
-            Simulate request
+            {t("Simulate request", "模拟申请")}
           </Button>
         }
       />
@@ -40,36 +42,36 @@ export function AdvancesPage() {
       {state.advances.length === 0 ? (
         <section className="surface empty-state">
           <Bank size={50} />
-          <h2>No advance callback yet</h2>
-          <p>Use the farmer USSD experience to create the first demo advance.</p>
+          <h2>{t("No advance callback yet", "尚未收到垫款回调")}</h2>
+          <p>{t("Use the farmer USSD experience to create the first demo advance.", "请通过奶农 USSD 体验创建第一笔演示垫款。")}</p>
           <Button
             appearance="primary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
             onClick={() => navigate("/ussd")}
           >
-            Open farmer USSD
+            {t("Open farmer USSD", "打开奶农 USSD")}
           </Button>
         </section>
       ) : (
         <section className="surface table-surface">
           <div className="table-toolbar">
             <div>
-              <h2>Advance callbacks</h2>
-              <p>Loan events received from LOOP and linked to a payable.</p>
+              <h2>{t("Advance callbacks", "垫款回调")}</h2>
+              <p>{t("Loan events received from LOOP and linked to a payable.", "从 LOOP 接收并与应付款关联的贷款事件。")}</p>
             </div>
           </div>
           <div className="responsive-table">
-            <Table aria-label="Farmer advances table">
+            <Table aria-label={t("Farmer advances table", "奶农垫款表")}>
               <TableHeader>
                 <TableRow>
-                  <TableHeaderCell>Loan</TableHeaderCell>
-                  <TableHeaderCell>Farmer</TableHeaderCell>
-                  <TableHeaderCell>Payable reference</TableHeaderCell>
-                  <TableHeaderCell>Gross</TableHeaderCell>
-                  <TableHeaderCell>Fee</TableHeaderCell>
-                  <TableHeaderCell>Net sent</TableHeaderCell>
-                  <TableHeaderCell>Status</TableHeaderCell>
+                  <TableHeaderCell>{t("Loan", "贷款")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Farmer", "奶农")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Payable reference", "应付款编号")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Gross", "垫款总额")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Fee", "费用")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Net sent", "净到账")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Status", "状态")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>

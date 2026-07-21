@@ -12,9 +12,11 @@ import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { PhoneFrame } from "../components/PhoneFrame";
 import { useDemo } from "../store/DemoContext";
+import { localizeRoute, localizeStatus, useLanguage } from "../i18n/LanguageContext";
 
 export function CollectionsPage() {
   const { state, addDraftCollection } = useDemo();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [farmerId, setFarmerId] = useState(state.farmers[1]?.id ?? "");
   const [litres, setLitres] = useState("88");
@@ -39,42 +41,47 @@ export function CollectionsPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Capture milk at the farmer location"
-        description="The field agent records the original quantity. It remains a draft until the cooperative office verifies it."
+        title={t("Capture milk at the farmer location", "在奶农现场采集交奶数据")}
+        description={t(
+          "The field agent records the original quantity. It remains a draft until the cooperative office verifies it.",
+          "现场人员记录原始数量；在合作社办公室复核前，该记录始终保持为草稿。",
+        )}
       />
 
       <div className="experience-grid">
         <div className="phone-stage">
-          <PhoneFrame label="Field agent mobile application">
+          <PhoneFrame label={t("Field agent mobile application", "现场人员移动应用")}>
             <div className="mobile-app">
               <header className="mobile-app__header">
                 <div>
-                  <span>North Kiambu</span>
-                  <strong>Morning collection</strong>
+                  <span>{t("North Kiambu", "北基安布")}</span>
+                  <strong>{t("Morning collection", "早间收奶")}</strong>
                 </div>
                 <div className="online-indicator">
-                  <CloudCheck size={16} weight="fill" /> Synced
+                  <CloudCheck size={16} weight="fill" /> {t("Synced", "已同步")}
                 </div>
               </header>
 
               {submitted ? (
                 <div className="mobile-success" role="status">
                   <CheckCircle size={54} weight="fill" />
-                  <h2>Draft submitted</h2>
+                  <h2>{t("Draft submitted", "草稿已提交")}</h2>
                   <p>
-                    {litres} litres for {farmer?.name} are waiting for office
-                    verification.
+                    {t(
+                      `${litres} litres for ${farmer?.name} are waiting for office verification.`,
+                      `${farmer?.name} 的 ${litres} 升交奶记录正在等待办公室复核。`,
+                    )}
                   </p>
                   <div className="mobile-success__reference">
-                    <span>Next status</span>
-                    <strong>Pending verification</strong>
+                    <span>{t("Next status", "下一状态")}</span>
+                    <strong>{t("Pending verification", "待复核")}</strong>
                   </div>
                   <Button
                     appearance="primary"
                     size="large"
                     onClick={() => setSubmitted(false)}
                   >
-                    Capture another
+                    {t("Capture another", "继续采集")}
                   </Button>
                 </div>
               ) : (
@@ -84,12 +91,12 @@ export function CollectionsPage() {
                       <MapPin size={18} weight="fill" />
                     </span>
                     <div>
-                      <strong>East route</strong>
-                      <small>12 of 18 farmers visited</small>
+                      <strong>{t("East route", "东线")}</strong>
+                      <small>{t("12 of 18 farmers visited", "已走访 18 位奶农中的 12 位")}</small>
                     </div>
                   </div>
 
-                  <Field label="Farmer" required>
+                  <Field label={t("Farmer", "奶农")} required>
                     <Select
                       value={farmerId}
                       onChange={(event) => setFarmerId(event.target.value)}
@@ -110,12 +117,12 @@ export function CollectionsPage() {
                       <strong>{farmer?.name}</strong>
                       <small>{farmer?.village}</small>
                     </div>
-                    <b>{farmer?.kycStatus}</b>
+                    <b>{farmer ? localizeStatus(farmer.kycStatus, language) : null}</b>
                   </div>
 
                   <Field
-                    label="Milk collected"
-                    hint="Enter the quantity shown at the farmer location."
+                    label={t("Milk collected", "收奶量")}
+                    hint={t("Enter the quantity shown at the farmer location.", "请输入在奶农现场记录的数量。")}
                     required
                   >
                     <Input
@@ -123,32 +130,34 @@ export function CollectionsPage() {
                       onChange={(_, data) => setLitres(data.value)}
                       type="number"
                       min={1}
-                      contentAfter="litres"
+                      contentAfter={t("litres", "升")}
                       size="large"
                     />
                   </Field>
 
-                  <Field label="Collection route" required>
+                  <Field label={t("Collection route", "收奶路线")} required>
                     <Select
                       value={route}
                       onChange={(event) => setRoute(event.target.value)}
                     >
-                      <option>East route</option>
-                      <option>North route</option>
-                      <option>South route</option>
+                      {["East route", "North route", "South route"].map((item) => (
+                        <option value={item} key={item}>{localizeRoute(item, language)}</option>
+                      ))}
                     </Select>
                   </Field>
 
                   <div className="mobile-notice">
                     <Drop size={18} weight="fill" />
                     <p>
-                      This is the original field record. The office will confirm
-                      quantity and quality before finance eligibility.
+                      {t(
+                        "This is the original field record. The office will confirm quantity and quality before finance eligibility.",
+                        "这是原始现场记录。办公室将在形成融资资格前确认数量和质量。",
+                      )}
                     </p>
                   </div>
 
                   <Button appearance="primary" size="large" type="submit">
-                    Submit draft record
+                    {t("Submit draft record", "提交草稿记录")}
                   </Button>
                 </form>
               )}
@@ -158,29 +167,31 @@ export function CollectionsPage() {
 
         <aside className="experience-notes">
           <div className="experience-notes__lead">
-            <span>Field agent experience</span>
-            <h2>The first record is evidence, not approval.</h2>
+            <span>{t("Field agent experience", "现场人员体验")}</span>
+            <h2>{t("The first record is evidence, not approval.", "第一条记录是证据，不是审批结果。")}</h2>
             <p>
-              The system preserves who collected the milk, where it happened,
-              and what quantity was observed before office verification.
+              {t(
+                "The system preserves who collected the milk, where it happened, and what quantity was observed before office verification.",
+                "系统会保留收奶人员、地点，以及办公室复核前观察到的原始数量。",
+              )}
             </p>
           </div>
 
           <div className="evidence-list">
             <div>
               <span>01</span>
-              <strong>Farmer identity</strong>
-              <p>Member number and LOOP-linked farmer ID reduce mismatch risk.</p>
+              <strong>{t("Farmer identity", "奶农身份")}</strong>
+              <p>{t("Member number and LOOP-linked farmer ID reduce mismatch risk.", "会员编号和与 LOOP 关联的奶农 ID 可降低身份错配风险。")}</p>
             </div>
             <div>
               <span>02</span>
-              <strong>Original quantity</strong>
-              <p>The draft value remains visible even after a later adjustment.</p>
+              <strong>{t("Original quantity", "原始数量")}</strong>
+              <p>{t("The draft value remains visible even after a later adjustment.", "即使后续调整，草稿中的原始值仍会保留。")}</p>
             </div>
             <div>
               <span>03</span>
-              <strong>Operator trail</strong>
-              <p>Agent, route, time, and sync status create an audit record.</p>
+              <strong>{t("Operator trail", "操作轨迹")}</strong>
+              <p>{t("Agent, route, time, and sync status create an audit record.", "现场人员、路线、时间和同步状态共同形成审计记录。")}</p>
             </div>
           </div>
 
@@ -190,7 +201,7 @@ export function CollectionsPage() {
             iconPosition="after"
             onClick={() => navigate("/verification")}
           >
-            Open verification queue
+            {t("Open verification queue", "打开复核队列")}
           </Button>
         </aside>
       </div>

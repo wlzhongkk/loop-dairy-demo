@@ -11,9 +11,11 @@ import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { useDemo } from "../store/DemoContext";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export function LoopIntegrationPage() {
   const { state } = useDemo();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const latestAdvance = state.advances[0];
   const farmer = state.farmers.find(
@@ -37,8 +39,8 @@ export function LoopIntegrationPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Connect verified operations to LOOP through APIs"
-        description="Each system keeps the objects it owns. Shared identifiers and callbacks maintain one auditable financing chain."
+        title={t("Connect verified operations to LOOP through APIs", "通过 API 将已复核业务连接到 LOOP")}
+        description={t("Each system keeps the objects it owns. Shared identifiers and callbacks maintain one auditable financing chain.", "各系统管理自己负责的对象，通过共享标识和回调维持一条可审计的融资链。")}
         actions={
           <Button
             appearance="primary"
@@ -47,41 +49,41 @@ export function LoopIntegrationPage() {
             onClick={() => navigate("/settlement")}
             disabled={!latestAdvance}
           >
-            Prepare settlement
+            {t("Prepare settlement", "准备结算")}
           </Button>
         }
       />
 
-      <section className="integration-map" aria-label="Integration ownership map">
+      <section className="integration-map" aria-label={t("Integration ownership map", "集成责任边界图")}>
         <div className="integration-system integration-system--kilimax">
           <div className="integration-system__icon">
             <Database size={22} />
           </div>
-          <span>KiliMax / cooperative</span>
-          <h2>Operational truth</h2>
+          <span>{t("KiliMax / cooperative", "KiliMax / 合作社")}</span>
+          <h2>{t("Operational truth", "运营数据真相源")}</h2>
           <ul>
-            <li>Farmer and cooperative relationship</li>
-            <li>Draft and confirmed delivery</li>
-            <li>Quality, price, and payable</li>
-            <li>Settlement deduction record</li>
+            <li>{t("Farmer and cooperative relationship", "奶农与合作社关系")}</li>
+            <li>{t("Draft and confirmed delivery", "交奶草稿与确认记录")}</li>
+            <li>{t("Quality, price, and payable", "质量、价格和应付款")}</li>
+            <li>{t("Settlement deduction record", "结算扣款记录")}</li>
           </ul>
         </div>
         <div className="integration-bridge">
           <ArrowsLeftRight size={28} />
-          <strong>LOOP exposed APIs</strong>
-          <span>Shared IDs, callbacks, retry</span>
+          <strong>{t("LOOP exposed APIs", "LOOP 开放 API")}</strong>
+          <span>{t("Shared IDs, callbacks, retry", "共享标识、回调、重试")}</span>
         </div>
         <div className="integration-system integration-system--loop">
           <div className="integration-system__icon">
             <CheckCircle size={22} />
           </div>
           <span>LOOP</span>
-          <h2>Financial truth</h2>
+          <h2>{t("Financial truth", "金融数据真相源")}</h2>
           <ul>
-            <li>Farmer onboarding and KYC</li>
-            <li>Eligibility and offer</li>
-            <li>Opt-in and loan account</li>
-            <li>Disbursement and repayment status</li>
+            <li>{t("Farmer onboarding and KYC", "奶农准入与 KYC")}</li>
+            <li>{t("Eligibility and offer", "资格与垫款方案")}</li>
+            <li>{t("Opt-in and loan account", "主动申请与贷款账户")}</li>
+            <li>{t("Disbursement and repayment status", "放款与还款状态")}</li>
           </ul>
         </div>
       </section>
@@ -90,8 +92,8 @@ export function LoopIntegrationPage() {
         <section className="surface event-stream">
           <div className="section-heading">
             <div>
-              <h2>Event stream</h2>
-              <p>Business events in the current demo state.</p>
+              <h2>{t("Event stream", "事件流")}</h2>
+              <p>{t("Business events in the current demo state.", "当前演示状态下的业务事件。")}</p>
             </div>
           </div>
           <div className="event-list">
@@ -101,7 +103,7 @@ export function LoopIntegrationPage() {
               </span>
               <div>
                 <strong>payable.confirmed</strong>
-                <p>Cooperative verified delivery and payable data.</p>
+                <p>{t("Cooperative verified delivery and payable data.", "合作社已复核交奶及应付款数据。")}</p>
               </div>
               <StatusBadge status="Received" />
             </div>
@@ -111,7 +113,7 @@ export function LoopIntegrationPage() {
               </span>
               <div>
                 <strong>offer.available</strong>
-                <p>LOOP evaluated the confirmed payable for the farmer.</p>
+                <p>{t("LOOP evaluated the confirmed payable for the farmer.", "LOOP 已评估该奶农的确认应付款。")}</p>
               </div>
               <StatusBadge status="Received" />
             </div>
@@ -129,8 +131,8 @@ export function LoopIntegrationPage() {
                 <strong>loan.disbursed</strong>
                 <p>
                   {latestAdvance
-                    ? `${latestAdvance.id} callback linked to ${farmer?.name}.`
-                    : "Waiting for a farmer to opt in through USSD."}
+                    ? t(`${latestAdvance.id} callback linked to ${farmer?.name}.`, `${latestAdvance.id} 回调已关联至 ${farmer?.name}。`)
+                    : t("Waiting for a farmer to opt in through USSD.", "等待奶农通过 USSD 主动申请。")}
                 </p>
               </div>
               <StatusBadge status={latestAdvance ? "Received" : "Pending"} />
@@ -141,7 +143,7 @@ export function LoopIntegrationPage() {
               </span>
               <div>
                 <strong>repayment.completed</strong>
-                <p>Sent after the cooperative check-off is reconciled.</p>
+                <p>{t("Sent after the cooperative check-off is reconciled.", "合作社完成代扣对账后发送。")}</p>
               </div>
               <StatusBadge
                 status={latestAdvance?.status === "Repaid" ? "Received" : "Pending"}
@@ -153,21 +155,21 @@ export function LoopIntegrationPage() {
         <section className="surface payload-panel">
           <div className="section-heading">
             <div>
-              <h2>Latest callback</h2>
-              <p>The real contract remains subject to LOOP API documentation.</p>
+              <h2>{t("Latest callback", "最新回调")}</h2>
+              <p>{t("The real contract remains subject to LOOP API documentation.", "真实接口契约仍以 LOOP API 文档为准。")}</p>
             </div>
           </div>
           {callbackPayload ? (
-            <pre aria-label="Sample callback payload">
+            <pre aria-label={t("Sample callback payload", "回调载荷示例")}>
               {JSON.stringify(callbackPayload, null, 2)}
             </pre>
           ) : (
             <div className="payload-empty">
               <WarningCircle size={34} />
-              <strong>No callback received</strong>
-              <p>Complete a USSD request to populate this panel.</p>
+              <strong>{t("No callback received", "尚未收到回调")}</strong>
+              <p>{t("Complete a USSD request to populate this panel.", "完成一次 USSD 申请后，此面板将显示回调数据。")}</p>
               <Button appearance="secondary" onClick={() => navigate("/ussd")}>
-                Open USSD
+                {t("Open USSD", "打开 USSD")}
               </Button>
             </div>
           )}
@@ -177,9 +179,7 @@ export function LoopIntegrationPage() {
       <div className="contract-note">
         <WarningCircle size={20} weight="fill" />
         <p>
-          AOC meaning, endpoint direction, field names, status values, idempotency,
-          and retry behavior must be confirmed from LOOP&apos;s formal API
-          documentation.
+          {t("AOC meaning, endpoint direction, field names, status values, idempotency, and retry behavior must be confirmed from LOOP's formal API documentation.", "AOC 的含义、接口方向、字段名、状态值、幂等和重试机制，均需以 LOOP 正式 API 文档确认。")}
         </p>
       </div>
     </div>

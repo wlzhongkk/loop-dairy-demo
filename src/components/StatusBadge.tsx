@@ -1,4 +1,5 @@
 import { Badge } from "@fluentui/react-components";
+import { localizeStatus, useLanguage } from "../i18n/LanguageContext";
 
 type StatusColor = "success" | "warning" | "danger" | "informative" | "subtle";
 
@@ -20,13 +21,14 @@ const statusColors: Record<string, StatusColor> = {
 };
 
 export function StatusBadge({ status }: { status: string }) {
+  const { language } = useLanguage();
   return (
     <Badge
       appearance="tint"
       color={statusColors[status] ?? "informative"}
       size="medium"
     >
-      {status}
+      {localizeStatus(status, language)}
     </Badge>
   );
 }
