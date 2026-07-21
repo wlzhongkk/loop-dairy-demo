@@ -34,6 +34,8 @@ The application stores demo progress in browser local storage. Use **Reset sampl
 
 The interface supports English and Simplified Chinese. Every new browser load starts in English; the language switch is session-only so a customer demo never inherits an internal Chinese preference.
 
+The **Demo guide** now includes a page-by-page English or Chinese word-for-word sales script. Shareable copies are also published as `sales-demo-script-en.md` and `sales-demo-script-zh.md` with every deployment.
+
 ## Important assumptions
 
 - Maximum advance is shown as 50% of confirmed payable.
