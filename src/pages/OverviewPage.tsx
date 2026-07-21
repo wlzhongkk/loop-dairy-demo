@@ -68,8 +68,8 @@ export function OverviewPage() {
           <Sparkle size={20} weight="fill" />
         </div>
         <div>
-          <strong>{t("Optional transition for paper-based cooperatives", "纸质合作社的可选数字化过渡方案")}</strong>
-          <span>{t("Use AI import for migration, backfill, or operational fallback—not as duplicate entry beside the field app.", "用于迁移、历史补录或应急导入，不要求与现场 APP 重复录入。")}</span>
+          <strong>{t("AI operations copilot: turn live data into priorities", "AI 运营助手：把实时数据转化为行动优先级")}</strong>
+          <span>{t("Surface verification backlogs, KYC blockers, and quantity patterns with evidence—not automated credit decisions.", "基于证据提示复核积压、KYC 阻塞和数量差异，但不替代金融决策。")}</span>
         </div>
         <Button
           appearance="subtle"
@@ -77,7 +77,7 @@ export function OverviewPage() {
           iconPosition="after"
           onClick={() => navigate("/ai-workbench")}
         >
-          {t("Explore optional import", "查看可选导入")}
+          {t("Open AI copilot", "打开 AI 运营助手")}
         </Button>
       </section>
 

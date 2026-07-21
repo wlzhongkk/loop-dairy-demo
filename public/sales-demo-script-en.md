@@ -37,11 +37,11 @@ Public demo: <https://wlzhongkk.github.io/loop-dairy-demo/>
 
 > At the normal milk settlement, the buyer pays the cooperative. The cooperative checks off the KES 3,000 advance amount and remits it to LOOP, then pays the farmer the remaining milk balance. The system reconciles the cooperative deduction with the LOOP loan record and closes the cycle. This page brings the business flow, money flow, and data flow together.
 
-## 7. Optional: paper migration and backfill
+## 7. AI operations copilot
 
-> This final page is optional. The standard operating path uses the field app once and does not require a second paper entry. For a cooperative that still operates on paper, however, AI can help migrate an existing sheet, backfill history, or recover data after a device or network interruption. The system finds three rows, asks a staff member to confirm the lower-confidence 31-litre value, and then imports all three as drafts into the normal cooperative verification queue. No payable or LOOP offer is created automatically. AI prepares a draft, people confirm the operational truth, and LOOP makes the financial decision.
+> This page shows how AI can help a cooperative manager decide what needs attention first. It reads the current operating state and highlights three explainable signals: deliveries that still need verification before financing, a farmer blocked by pending KYC, and quantity adjustments that may need monitoring by route or agent. Every recommendation shows its source evidence and links back to the normal workflow. AI does not confirm deliveries or make LOOP credit decisions. Paper recognition remains an optional lower-page tool for migration, historical backfill, or recovery when a cooperative still has paper records; teams already using the field app do not enter the same delivery twice.
 
-Actions: Run AI extraction → Confirm 31 L → Approve and import 3 drafts → Review the 3 new records.
+Optional actions: Continue to paper import → Run AI extraction → Confirm the low-confidence value → Import as drafts for cooperative review.
 
 ## Closing
 

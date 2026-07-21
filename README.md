@@ -10,7 +10,7 @@ Interactive frontend demo for the proposed KiliMax and LOOP dairy workflow.
 4. The farmer opts in through a USSD simulation.
 5. LOOP returns a loan-disbursement callback.
 6. The cooperative runs settlement check-off and reconciliation.
-7. An optional AI concept helps paper-based cooperatives migrate, backfill, or recover records as reviewable drafts; it is not a duplicate-entry step beside the field app.
+7. An AI operations copilot prioritizes explainable verification, KYC, and quantity signals; optional paper import supports migration, backfill, and recovery without duplicate entry.
 
 ## Run locally
 

@@ -140,11 +140,11 @@ export function AIWorkbenchPage() {
   return (
     <div className="page ai-page">
       <PageHeader
-        title={t("Optional paper migration and backfill", "可选的纸质迁移与补录")}
-        description={t("A transition path for cooperatives that still rely on paper—not a second entry step for teams already using the field app.", "面向仍依赖纸质记录的合作社提供数字化过渡；已经使用现场 APP 的团队无需再重复录入。")}
+        title={t("AI operations copilot", "AI 运营助手")}
+        description={t("Turn live cooperative data into an explainable morning priority list while people retain operational control and LOOP retains credit decisions.", "将合作社实时数据转化为可解释的每日行动优先级；业务确认仍由人员负责，金融决策仍由 LOOP 负责。")}
         actions={
           <span className="ai-concept-label">
-            <Sparkle size={15} weight="fill" /> {t("Optional concept", "可选概念")}
+            <Sparkle size={15} weight="fill" /> {t("AI concept demo", "AI 概念演示")}
           </span>
         }
       />
@@ -177,6 +177,15 @@ export function AIWorkbenchPage() {
         </div>
       </section>
 
+      <section className="ai-optional-heading">
+        <div>
+          <span className="ai-step-label">{t("Optional tool", "可选工具")}</span>
+          <h2>{t("Paper migration, backfill, and recovery", "纸质迁移、历史补录与应急恢复")}</h2>
+          <p>{t("Use this only when a cooperative still has paper records. The standard path remains one-time capture in the field app.", "仅在合作社仍有纸质记录时使用；标准路径仍是在现场 APP 中一次采集。")}</p>
+        </div>
+        <span>{t("Not duplicate entry", "不要求双录")}</span>
+      </section>
+
       <ol className="ai-flow-rail" aria-label={t("AI-assisted import flow", "AI 辅助导入流程")}>
         {flowSteps.map((label, index) => {
           const stepNumber = index + 1;
@@ -201,7 +210,7 @@ export function AIWorkbenchPage() {
         <section className="surface ai-ledger-panel">
           <div className="section-heading">
             <div>
-              <span className="ai-step-label">01 · {t("Assisted digitization", "辅助数字化")}</span>
+              <span className="ai-step-label">{t("Optional tool · Assisted digitization", "可选工具 · 辅助数字化")}</span>
               <h2>{t("Read a paper milk sheet", "读取纸质收奶单")}</h2>
               <p>{t("Convert an existing paper record into drafts without retyping it or making it official.", "将已有纸质记录直接转为草稿，减少手工重录，但不会直接形成正式数据。")}</p>
             </div>
@@ -244,7 +253,7 @@ export function AIWorkbenchPage() {
         <section className="surface ai-extraction-panel" aria-live="polite">
           <div className="section-heading">
             <div>
-              <span className="ai-step-label">02 · {t("Human review", "人工复核")}</span>
+              <span className="ai-step-label">{t("Optional tool · Human review", "可选工具 · 人工复核")}</span>
               <h2>{t("Review extracted drafts", "复核提取的草稿")}</h2>
               <p>{t("Low-confidence values must be confirmed before import.", "低置信度数值必须人工确认后才能导入。")}</p>
             </div>
@@ -388,7 +397,7 @@ export function AIWorkbenchPage() {
       <section className="surface ai-brief-panel">
         <div className="ai-brief-header">
           <div>
-            <span className="ai-step-label">03 · {t("Explainable operations brief", "可解释运营简报")}</span>
+            <span className="ai-step-label">{t("AI operations copilot", "AI 运营助手")}</span>
             <h2>{t("What needs attention this morning", "今早需要关注什么")}</h2>
             <p>{t("Prioritized from the current sample state, with evidence shown.", "根据当前示例状态排定优先级，并展示依据。")}</p>
           </div>
@@ -406,7 +415,7 @@ export function AIWorkbenchPage() {
             <p>
               {stage === "imported"
                 ? t("The imported paper sheet added 3 drafts. KYC and quantity signals below still come from the cooperative's wider demo data.", "这张纸质单据新增了 3 条草稿；下方 KYC 与数量差异信号仍来自合作社的整体演示数据。")
-                : t("KYC and quantity signals are not limited to the paper sheet above; they come from the current sample dataset.", "KYC 与数量差异信号不限于上方纸质单据，而是来自当前全部示例数据。")}
+                : t("KYC and quantity signals come from the current cooperative dataset, independently of the optional paper tool below.", "KYC 与数量差异信号来自当前合作社数据，不依赖下方的可选纸质导入工具。")}
             </p>
           </div>
         </div>

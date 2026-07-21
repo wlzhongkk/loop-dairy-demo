@@ -31,12 +31,12 @@ const navItems = [
   { to: "/advances", en: "Advances", zh: "垫款记录", icon: Bank },
   { to: "/loop-integration", en: "LOOP integration", zh: "LOOP 集成", icon: ArrowsLeftRight },
   { to: "/settlement", en: "Settlement", zh: "结算清分", icon: ListChecks },
-  { to: "/ai-workbench", en: "Paper import · Optional", zh: "纸质导入 · 可选", icon: Sparkle },
+  { to: "/ai-workbench", en: "AI operations", zh: "AI 运营助手", icon: Sparkle },
 ];
 
 const titleMap: Record<string, { en: string; zh: string }> = {
   "/": { en: "Operations overview", zh: "运营总览" },
-  "/ai-workbench": { en: "Optional paper import", zh: "可选纸质导入" },
+  "/ai-workbench": { en: "AI operations copilot", zh: "AI 运营助手" },
   "/collections": { en: "Field collection app", zh: "现场收奶应用" },
   "/verification": { en: "Delivery verification", zh: "交奶复核" },
   "/payables": { en: "Farmer payables", zh: "奶农应付款" },
@@ -140,7 +140,7 @@ export function AppShell() {
                     icon={<Sparkle size={18} />}
                     onClick={() => navigate("/ai-workbench")}
                   >
-                    {t("Optional paper import", "可选纸质导入")}
+                    {t("AI operations copilot", "AI 运营助手")}
                   </MenuItem>
                   <MenuItem
                     icon={<ClipboardText size={18} />}
