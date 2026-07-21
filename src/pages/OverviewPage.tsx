@@ -68,8 +68,8 @@ export function OverviewPage() {
           <Sparkle size={20} weight="fill" />
         </div>
         <div>
-          <strong>{t("New concept: AI-assisted cooperative operations", "新概念：AI 辅助合作社运营")}</strong>
-          <span>{t("Digitize paper milk sheets and surface explainable exceptions.", "将纸质收奶单数字化，并呈现可解释的异常。")}</span>
+          <strong>{t("Optional transition for paper-based cooperatives", "纸质合作社的可选数字化过渡方案")}</strong>
+          <span>{t("Use AI import for migration, backfill, or operational fallback—not as duplicate entry beside the field app.", "用于迁移、历史补录或应急导入，不要求与现场 APP 重复录入。")}</span>
         </div>
         <Button
           appearance="subtle"
@@ -77,7 +77,7 @@ export function OverviewPage() {
           iconPosition="after"
           onClick={() => navigate("/ai-workbench")}
         >
-          {t("Open AI workbench", "打开 AI 工作台")}
+          {t("Explore optional import", "查看可选导入")}
         </Button>
       </section>
 

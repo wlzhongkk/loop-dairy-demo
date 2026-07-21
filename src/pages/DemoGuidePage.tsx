@@ -17,21 +17,6 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 const walkthrough = [
   {
-    title: "Lead with the AI concept",
-    titleZh: "先展示 AI 概念",
-    description:
-      "Turn a sample paper ledger into reviewable drafts, then show an explainable morning operations brief.",
-    descriptionZh: "将纸质收奶台账转成可复核草稿，再展示可解释的早间运营简报。",
-    path: "/ai-workbench",
-    action: "Open AI workbench",
-    actionZh: "打开 AI 工作台",
-    script:
-      "This first page shows an AI concept for cooperatives that still use paper records. We run extraction on one sample milk sheet. The system finds three rows, but it does not trust every value automatically. One 31-litre entry has lower confidence, so a staff member must confirm it. After approval, the three records move into the cooperative verification queue. Notice that the queue changes from two records to five. They are still drafts: no farmer payable or LOOP offer has been created. The principle is simple: AI prepares, people confirm, and LOOP decides.",
-    scriptZh:
-      "这一页展示的是面向纸质化合作社的 AI 概念。我们先对一张示例收奶单运行识别。系统找到了三条记录，但不会自动相信所有数值，其中 31 升这一条置信度较低，必须由工作人员人工确认。批准后，三条记录会真正进入合作社复核队列，队列从两条变成五条。请注意，它们现在仍然只是草稿，还没有形成奶农应付款，也没有生成 LOOP 垫款方案。这里的原则很简单：AI 做准备，人员做确认，LOOP 做决策。",
-    icon: Sparkle,
-  },
-  {
     title: "Capture a field draft",
     titleZh: "采集现场草稿",
     description:
@@ -120,6 +105,21 @@ const walkthrough = [
     scriptZh:
       "到了正常奶款结算时，乳企先向合作社支付奶款。合作社从奶农应付款中代扣 3,000 的垫款金额并转给 LOOP，再把剩余奶款支付给奶农。系统会把合作社扣款和 LOOP 贷款记录进行对账，并关闭本次业务周期。这一页把业务流、资金流和数据流真正闭合起来。",
     icon: ListChecks,
+  },
+  {
+    title: "Optional: migrate paper records",
+    titleZh: "可选：迁移纸质记录",
+    description:
+      "Show a transition and backfill path for cooperatives that are not yet ready for field-app capture.",
+    descriptionZh: "为尚未具备现场 APP 条件的合作社展示迁移、补录和应急导入路径。",
+    path: "/ai-workbench",
+    action: "Open optional import",
+    actionZh: "打开可选导入",
+    script:
+      "This final page is optional. The standard operating path uses the field app once and does not require a second paper entry. For a cooperative that still operates on paper, however, AI can help migrate an existing sheet, backfill history, or recover data after a device or network interruption. The system finds three rows, asks a staff member to confirm the lower-confidence 31-litre value, and then imports all three as drafts into the normal cooperative verification queue. No payable or LOOP offer is created automatically. AI prepares a draft, people confirm the operational truth, and LOOP makes the financial decision.",
+    scriptZh:
+      "最后这一页是可选能力。标准运营路径只需要现场人员通过 APP 采集一次，不要求再填写纸单或重复录入。但对于仍使用纸质流程的合作社，AI 可以帮助迁移已有单据、补录历史记录，或者在设备和网络中断后应急恢复数据。系统识别出三条记录，其中置信度较低的 31 升需要工作人员确认，然后三条记录以草稿形式进入正常的合作社复核队列。系统不会自动形成应付款，也不会自动生成 LOOP 垫款方案。AI 只生成草稿，人员确认业务事实，LOOP 决定金融结果。",
+    icon: Sparkle,
   },
 ];
 

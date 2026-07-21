@@ -140,21 +140,37 @@ export function AIWorkbenchPage() {
   return (
     <div className="page ai-page">
       <PageHeader
-        title={t("Turn paper records into action-ready data", "将纸质记录转化为可行动数据")}
-        description={t("AI assists with capture and prioritization while cooperative staff remain responsible for every confirmed delivery and payable.", "AI 辅助采集和排定优先级；每笔交奶和应付款仍由合作社人员负责确认。")}
+        title={t("Optional paper migration and backfill", "可选的纸质迁移与补录")}
+        description={t("A transition path for cooperatives that still rely on paper—not a second entry step for teams already using the field app.", "面向仍依赖纸质记录的合作社提供数字化过渡；已经使用现场 APP 的团队无需再重复录入。")}
         actions={
           <span className="ai-concept-label">
-            <Sparkle size={15} weight="fill" /> {t("Concept demo", "概念演示")}
+            <Sparkle size={15} weight="fill" /> {t("Optional concept", "可选概念")}
           </span>
         }
       />
+
+      <section className="ai-use-scope" aria-label={t("When to use paper import", "纸质导入适用范围")}>
+        <div className="ai-use-scope__lead">
+          <span className="ai-use-scope__eyebrow">{t("Standard operating path", "标准运营路径")}</span>
+          <strong>{t("Field app → cooperative verification", "现场 APP → 合作社复核")}</strong>
+          <p>{t("For digitized cooperatives, agents capture milk once in the field app. No paper copy or duplicate entry is required.", "对于已数字化的合作社，现场人员只需在 APP 中采集一次，不要求再填纸单或重复录入。")}</p>
+        </div>
+        <div className="ai-use-scope__optional">
+          <span className="ai-use-scope__eyebrow">{t("Use this optional path for", "以下情况可使用本能力")}</span>
+          <ul>
+            <li>{t("Onboarding a cooperative that still operates on paper", "帮助仍使用纸质流程的合作社低门槛上线")}</li>
+            <li>{t("Backfilling historical milk records", "补录历史收奶记录")}</li>
+            <li>{t("Recovering data after weak-network or device interruptions", "弱网或设备故障后的应急数据恢复")}</li>
+          </ul>
+        </div>
+      </section>
 
       <section className="ai-principle" aria-label={t("AI operating principle", "AI 运行原则")}>
         <div className="ai-principle__icon">
           <ShieldCheck size={22} weight="fill" />
         </div>
         <div>
-          <strong>{t("AI prepares. People confirm. LOOP decides.", "AI 做准备，人员做确认，LOOP 做决策。")}</strong>
+          <strong>{t("AI prepares a draft. People confirm. LOOP decides.", "AI 只生成草稿，人员负责确认，LOOP 负责金融决策。")}</strong>
           <p>
             {t("Sample intelligence only. No production OCR, credit scoring, or model accuracy is claimed in this concept.", "仅展示示例智能能力；本概念不承诺生产级 OCR、信用评分或模型准确率。")}
           </p>
@@ -187,7 +203,7 @@ export function AIWorkbenchPage() {
             <div>
               <span className="ai-step-label">01 · {t("Assisted digitization", "辅助数字化")}</span>
               <h2>{t("Read a paper milk sheet", "读取纸质收奶单")}</h2>
-              <p>{t("Convert handwriting into draft records without making it official.", "将手写内容转为草稿记录，但不直接形成正式数据。")}</p>
+              <p>{t("Convert an existing paper record into drafts without retyping it or making it official.", "将已有纸质记录直接转为草稿，减少手工重录，但不会直接形成正式数据。")}</p>
             </div>
             <FileText size={23} />
           </div>
