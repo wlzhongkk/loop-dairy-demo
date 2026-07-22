@@ -43,7 +43,11 @@ export function UssdPage() {
   const net = numericAmount - fee;
 
   const selectableFarmers = useMemo(
-    () => state.farmers.filter((item) => item.kycStatus === "Verified"),
+    () => state.farmers.filter(
+      (item) =>
+        item.kycStatus === "Verified" &&
+        item.cooperativeId === state.cooperatives[0]?.id,
+    ),
     [state.farmers],
   );
 
@@ -219,7 +223,7 @@ export function UssdPage() {
               appearance="primary"
               icon={<ArrowRight size={17} />}
               iconPosition="after"
-              onClick={() => navigate("/loop-integration")}
+              onClick={() => navigate("/loop/integration")}
             >
               {t("Inspect LOOP callback", "查看 LOOP 回调")}
             </Button>

@@ -58,12 +58,33 @@ const statusTranslations: Record<string, string> = {
   Rejected: "已拒绝",
   Suspended: "已暂停",
   Failed: "失败",
+  Live: "正常",
+  Attention: "需关注",
+  Onboarding: "接入中",
+  Ready: "就绪",
+  Review: "需复核",
+  Blocked: "已阻塞",
+  "In progress": "进行中",
+  Completed: "已完成",
+  "Not started": "未开始",
+  Approved: "已批准",
+  Drawn: "已提款",
+  "Partially repaid": "部分偿还",
+  Matched: "已匹配",
+  Exception: "异常",
+  Delivered: "已投递",
+  Retried: "已重试",
+  "KiliMax Full Stack": "KiliMax 全栈",
+  "Existing ERP Connected": "已连接现有 ERP",
+  "Controlled account": "受控账户",
+  "Direct farmer payout": "直接支付奶农",
 };
 
 const routeTranslations: Record<string, string> = {
   "North route": "北线",
   "East route": "东线",
   "South route": "南线",
+  "Ridge route": "山脊线",
 };
 
 export function localizeStatus(status: string, language: Language) {

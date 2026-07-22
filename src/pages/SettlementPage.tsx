@@ -21,9 +21,10 @@ export function SettlementPage() {
   const eligibleFarmers = useMemo(
     () =>
       state.farmers.filter((farmer) =>
+        farmer.cooperativeId === state.cooperatives[0]?.id &&
         state.advances.some((advance) => advance.farmerId === farmer.id),
       ),
-    [state.advances, state.farmers],
+    [state.advances, state.cooperatives, state.farmers],
   );
   const [farmerId, setFarmerId] = useState(eligibleFarmers[0]?.id ?? "");
 
@@ -57,7 +58,7 @@ export function SettlementPage() {
           <Receipt size={50} />
           <h2>{t("No advance is ready for settlement", "暂无可结算垫款")}</h2>
           <p>{t("Create a farmer advance through the USSD demo first.", "请先通过 USSD 演示创建一笔奶农垫款。")}</p>
-          <Button appearance="primary" onClick={() => window.location.assign("#/ussd")}>
+          <Button appearance="primary" onClick={() => window.location.assign("#/farmer/ussd")}>
             {t("Open farmer USSD", "打开奶农 USSD")}
           </Button>
         </section>

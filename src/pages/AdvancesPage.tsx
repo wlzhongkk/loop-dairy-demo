@@ -22,6 +22,10 @@ export function AdvancesPage() {
   const { state } = useDemo();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const cooperativeId = state.cooperatives[0]?.id;
+  const advances = state.advances.filter(
+    (advance) => advance.cooperativeId === cooperativeId,
+  );
 
   return (
     <div className="page">
@@ -32,14 +36,14 @@ export function AdvancesPage() {
           <Button
             appearance="primary"
             icon={<Phone size={17} />}
-            onClick={() => navigate("/ussd")}
+            onClick={() => navigate("/farmer/ussd")}
           >
             {t("Simulate request", "模拟申请")}
           </Button>
         }
       />
 
-      {state.advances.length === 0 ? (
+      {advances.length === 0 ? (
         <section className="surface empty-state">
           <Bank size={50} />
           <h2>{t("No advance callback yet", "尚未收到垫款回调")}</h2>
@@ -48,7 +52,7 @@ export function AdvancesPage() {
             appearance="primary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
-            onClick={() => navigate("/ussd")}
+            onClick={() => navigate("/farmer/ussd")}
           >
             {t("Open farmer USSD", "打开奶农 USSD")}
           </Button>
@@ -75,7 +79,7 @@ export function AdvancesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {state.advances.map((advance) => {
+                {advances.map((advance) => {
                   const farmer = state.farmers.find(
                     (item) => item.id === advance.farmerId,
                   );

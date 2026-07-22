@@ -28,12 +28,14 @@ export function PayablesPage() {
 
   const farmers = useMemo(
     () =>
-      state.farmers.filter((farmer) =>
-        `${farmer.name} ${farmer.memberNumber}`
-          .toLowerCase()
-          .includes(search.toLowerCase()),
+      state.farmers.filter(
+        (farmer) =>
+          farmer.cooperativeId === state.cooperatives[0]?.id &&
+          `${farmer.name} ${farmer.memberNumber}`
+            .toLowerCase()
+            .includes(search.toLowerCase()),
       ),
-    [search, state.farmers],
+    [search, state.cooperatives, state.farmers],
   );
 
   return (
@@ -46,7 +48,7 @@ export function PayablesPage() {
             appearance="primary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
-            onClick={() => navigate("/ussd")}
+            onClick={() => navigate("/farmer/ussd")}
           >
             {t("Open USSD demo", "打开 USSD 演示")}
           </Button>
