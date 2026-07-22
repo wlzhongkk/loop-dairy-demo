@@ -62,6 +62,7 @@ export function AIWorkbenchPage() {
   const [lowConfidenceConfirmed, setLowConfidenceConfirmed] = useState(false);
   const [queueBeforeImport, setQueueBeforeImport] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
+  const cooperativeId = state.cooperatives[0]?.id;
 
   useEffect(
     () => () => {
@@ -72,20 +73,29 @@ export function AIWorkbenchPage() {
 
   const brief = useMemo(() => {
     const pending = state.collections.filter(
-      (item) => item.status === "Pending verification",
+      (item) =>
+        item.status === "Pending verification" &&
+        item.cooperativeId === cooperativeId,
     );
     const confirmed = state.collections.filter(
-      (item) => item.status === "Confirmed" && item.confirmedLitres != null,
+      (item) =>
+        item.status === "Confirmed" &&
+        item.confirmedLitres != null &&
+        item.cooperativeId === cooperativeId,
     );
     const adjustedLitres = confirmed.reduce(
       (sum, item) => sum + Math.abs(item.fieldLitres - (item.confirmedLitres ?? 0)),
       0,
     );
     const pendingKyc = state.farmers.filter(
-      (item) => item.kycStatus === "Pending",
+      (item) =>
+        item.kycStatus === "Pending" && item.cooperativeId === cooperativeId,
     );
     const outstanding = state.advances
-      .filter((item) => item.status === "Disbursed")
+      .filter(
+        (item) =>
+          item.status === "Disbursed" && item.cooperativeId === cooperativeId,
+      )
       .reduce((sum, item) => sum + item.grossAmount, 0);
 
     return { pending, confirmed, adjustedLitres, pendingKyc, outstanding };
@@ -439,7 +449,7 @@ export function AIWorkbenchPage() {
                   {t("These field quantities cannot create finance-ready payables until the cooperative confirms quantity and quality.", "在合作社确认数量和质量前，这些现场数量不能形成可融资应付款。")}
                 </p>
               </div>
-              <Button appearance="subtle" onClick={() => navigate("/verification")}>
+              <Button appearance="subtle" onClick={() => navigate("/coop/verification")}>
                 {t("Review queue", "复核队列")}
               </Button>
             </article>
@@ -457,7 +467,7 @@ export function AIWorkbenchPage() {
                   {t("Amina Njeri has recorded milk value but cannot receive a LOOP offer until onboarding is completed.", "Amina Njeri 已有交奶价值记录，但在完成准入前无法获得 LOOP 垫款方案。")}
                 </p>
               </div>
-              <Button appearance="subtle" onClick={() => navigate("/payables")}>
+              <Button appearance="subtle" onClick={() => navigate("/coop/payables")}>
                 {t("View farmer", "查看奶农")}
               </Button>
             </article>

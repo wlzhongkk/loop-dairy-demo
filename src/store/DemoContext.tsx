@@ -9,12 +9,15 @@ import {
 import { initialDemoState } from "../data/demoData";
 import type {
   Advance,
+  CooperativeFacility,
+  CreditReadiness,
   DemoState,
   DraftCollectionInput,
+  FacilityPayoutMode,
   VerificationInput,
 } from "../types";
 
-const STORAGE_KEY = "loop-dairy-demo-state-v1";
+const STORAGE_KEY = "loop-dairy-product-suite-state-v2";
 
 type Action =
   | { type: "ADD_DRAFT"; payload: DraftCollectionInput }
@@ -24,6 +27,11 @@ type Action =
       payload: { farmerId: string; amount: number; advance: Advance };
     }
   | { type: "SETTLE_FARMER"; payload: { farmerId: string } }
+  | {
+      type: "SET_FACILITY_PAYOUT_MODE";
+      payload: { facilityId: string; payoutMode: FacilityPayoutMode };
+    }
+  | { type: "DRAW_FACILITY"; payload: { facility: CooperativeFacility } }
   | { type: "RESET" };
 
 interface DemoContextValue {
@@ -32,9 +40,19 @@ interface DemoContextValue {
   confirmCollection: (input: VerificationInput) => void;
   requestAdvance: (farmerId: string, amount: number) => Advance;
   settleFarmer: (farmerId: string) => void;
+  setFacilityPayoutMode: (
+    facilityId: string,
+    payoutMode: FacilityPayoutMode,
+  ) => void;
+  drawFacility: (
+    cooperativeId: string,
+    amount: number,
+    payoutMode: FacilityPayoutMode,
+  ) => CooperativeFacility;
   resetDemo: () => void;
   getOutstandingAdvance: (farmerId: string) => number;
   getEligibleAdvance: (farmerId: string) => number;
+  getReadiness: (farmerId: string) => CreditReadiness | undefined;
 }
 
 function nowLabel() {
@@ -64,12 +82,14 @@ function reducer(state: DemoState, action: Action): DemoState {
       const farmer = state.farmers.find(
         (item) => item.id === action.payload.farmerId,
       );
+      if (!farmer) return state;
 
       return {
         ...state,
         collections: [
           {
             id: collectionId,
+            cooperativeId: farmer.cooperativeId,
             farmerId: action.payload.farmerId,
             agentName: action.payload.agentName,
             route: action.payload.route,
@@ -79,8 +99,22 @@ function reducer(state: DemoState, action: Action): DemoState {
             syncStatus: "Synced",
             source: action.payload.source ?? "Field app",
             importBatchId: action.payload.importBatchId,
+            receiptNumber: `RCT-${sequence}`,
           },
           ...state.collections,
+        ],
+        integrationEvents: [
+          {
+            id: `EVT-${Date.now()}`,
+            cooperativeId: farmer.cooperativeId,
+            type: "delivery.draft.created",
+            referenceId: collectionId,
+            direction: "KiliMax → LOOP",
+            status: "Pending",
+            occurredAt: `Today, ${nowLabel()}`,
+            attempts: 0,
+          },
+          ...state.integrationEvents,
         ],
         activities: [
           {
@@ -91,8 +125,8 @@ function reducer(state: DemoState, action: Action): DemoState {
                 : "Field collection submitted",
             detail:
               action.payload.source === "AI extraction"
-                ? `${collectionId} was imported from ${action.payload.importBatchId ?? "an AI batch"} for ${farmer?.name ?? "a farmer"}.`
-                : `${collectionId} recorded ${action.payload.litres} litres for ${farmer?.name ?? "a farmer"}.`,
+                ? `${collectionId} was imported from ${action.payload.importBatchId ?? "an AI batch"} for ${farmer.name}.`
+                : `${collectionId} recorded ${action.payload.litres} litres for ${farmer.name}.`,
             timestamp: nowLabel(),
             type: "collection",
           },
@@ -112,6 +146,14 @@ function reducer(state: DemoState, action: Action): DemoState {
           ? 0
           : action.payload.confirmedLitres * action.payload.pricePerLitre;
       const farmer = state.farmers.find((item) => item.id === target.farmerId);
+      if (!farmer) return state;
+
+      const readinessStatus =
+        farmer.kycStatus !== "Verified"
+          ? "Blocked"
+          : action.payload.qualityGrade === "Rejected"
+            ? "Review"
+            : "Ready";
 
       return {
         ...state,
@@ -140,6 +182,40 @@ function reducer(state: DemoState, action: Action): DemoState {
               }
             : item,
         ),
+        readiness: state.readiness.map((item) =>
+          item.farmerId === target.farmerId
+            ? {
+                ...item,
+                status: readinessStatus,
+                reason:
+                  readinessStatus === "Ready"
+                    ? "Cooperative evidence is verified and ready for LOOP evaluation."
+                    : readinessStatus === "Blocked"
+                      ? "Identity status blocks financial evaluation."
+                      : "The rejected delivery requires manual review.",
+                updatedAt: `Today, ${nowLabel()}`,
+              }
+            : item,
+        ),
+        integrationEvents: [
+          {
+            id: `EVT-${Date.now()}`,
+            cooperativeId: target.cooperativeId,
+            type:
+              action.payload.qualityGrade === "Rejected"
+                ? "delivery.disputed"
+                : "payable.confirmed",
+            referenceId:
+              action.payload.qualityGrade === "Rejected"
+                ? target.id
+                : `PAY-${farmer.memberNumber.replace(/\D/g, "")}-JUL26`,
+            direction: "KiliMax → LOOP",
+            status: "Delivered",
+            occurredAt: `Today, ${nowLabel()}`,
+            attempts: 1,
+          },
+          ...state.integrationEvents,
+        ],
         activities: [
           {
             id: `activity-${Date.now()}`,
@@ -147,7 +223,7 @@ function reducer(state: DemoState, action: Action): DemoState {
               action.payload.qualityGrade === "Rejected"
                 ? "Delivery held for dispute"
                 : "Delivery confirmed",
-            detail: `${action.payload.collectionId} was reviewed for ${farmer?.name ?? "the farmer"}.`,
+            detail: `${action.payload.collectionId} was reviewed for ${farmer.name}.`,
             timestamp: nowLabel(),
             type: "verification",
           },
@@ -160,14 +236,28 @@ function reducer(state: DemoState, action: Action): DemoState {
       const farmer = state.farmers.find(
         (item) => item.id === action.payload.farmerId,
       );
+      if (!farmer) return state;
       return {
         ...state,
         advances: [action.payload.advance, ...state.advances],
+        integrationEvents: [
+          {
+            id: `EVT-${Date.now()}`,
+            cooperativeId: farmer.cooperativeId,
+            type: "advance.disbursed",
+            referenceId: action.payload.advance.id,
+            direction: "LOOP → KiliMax",
+            status: "Delivered",
+            occurredAt: `Today, ${nowLabel()}`,
+            attempts: 1,
+          },
+          ...state.integrationEvents,
+        ],
         activities: [
           {
             id: `activity-${Date.now()}`,
             title: "LOOP advance disbursed",
-            detail: `${action.payload.advance.id} sent KES ${action.payload.advance.netDisbursed.toLocaleString("en-KE")} net to ${farmer?.name ?? "the farmer"}.`,
+            detail: `${action.payload.advance.id} sent KES ${action.payload.advance.netDisbursed.toLocaleString("en-KE")} net to ${farmer.name}.`,
             timestamp: nowLabel(),
             type: "advance",
           },
@@ -177,16 +267,20 @@ function reducer(state: DemoState, action: Action): DemoState {
     }
 
     case "SETTLE_FARMER": {
-      const outstanding = state.advances
-        .filter(
-          (item) =>
-            item.farmerId === action.payload.farmerId &&
-            item.status === "Disbursed",
-        )
-        .reduce((sum, item) => sum + item.grossAmount, 0);
+      const outstandingAdvances = state.advances.filter(
+        (item) =>
+          item.farmerId === action.payload.farmerId &&
+          item.status === "Disbursed",
+      );
+      const outstanding = outstandingAdvances.reduce(
+        (sum, item) => sum + item.grossAmount,
+        0,
+      );
       const farmer = state.farmers.find(
         (item) => item.id === action.payload.farmerId,
       );
+      if (!farmer) return state;
+      const repaymentId = `REP-${6300 + state.repayments.length}`;
       return {
         ...state,
         advances: state.advances.map((item) =>
@@ -203,6 +297,38 @@ function reducer(state: DemoState, action: Action): DemoState {
               }
             : item,
         ),
+        repayments: outstanding
+          ? [
+              {
+                id: repaymentId,
+                cooperativeId: farmer.cooperativeId,
+                product: "Farmer Advance",
+                referenceId: outstandingAdvances.map((item) => item.id).join(", "),
+                settlementBatch: `SET-${farmer.cooperativeId.toUpperCase()}-JUL-03`,
+                amount: outstanding,
+                status: "Matched",
+                initiatedAt: `Today, ${nowLabel()}`,
+                completedAt: `Today, ${nowLabel()}`,
+                difference: 0,
+              },
+              ...state.repayments,
+            ]
+          : state.repayments,
+        integrationEvents: outstanding
+          ? [
+              {
+                id: `EVT-${Date.now()}`,
+                cooperativeId: farmer.cooperativeId,
+                type: "repayment.completed",
+                referenceId: repaymentId,
+                direction: "LOOP → KiliMax",
+                status: "Delivered",
+                occurredAt: `Today, ${nowLabel()}`,
+                attempts: 1,
+              },
+              ...state.integrationEvents,
+            ]
+          : state.integrationEvents,
         settledFarmerIds: Array.from(
           new Set([...state.settledFarmerIds, action.payload.farmerId]),
         ),
@@ -210,7 +336,7 @@ function reducer(state: DemoState, action: Action): DemoState {
           {
             id: `activity-${Date.now()}`,
             title: "Check-off reconciled",
-            detail: `KES ${outstanding.toLocaleString("en-KE")} was cleared for ${farmer?.name ?? "the farmer"}.`,
+            detail: `KES ${outstanding.toLocaleString("en-KE")} was cleared for ${farmer.name}.`,
             timestamp: nowLabel(),
             type: "settlement",
           },
@@ -218,6 +344,45 @@ function reducer(state: DemoState, action: Action): DemoState {
         ],
       };
     }
+
+    case "SET_FACILITY_PAYOUT_MODE":
+      return {
+        ...state,
+        facilities: state.facilities.map((facility) =>
+          facility.id === action.payload.facilityId
+            ? { ...facility, payoutMode: action.payload.payoutMode }
+            : facility,
+        ),
+      };
+
+    case "DRAW_FACILITY":
+      return {
+        ...state,
+        facilities: [action.payload.facility, ...state.facilities],
+        integrationEvents: [
+          {
+            id: `EVT-${Date.now()}`,
+            cooperativeId: action.payload.facility.cooperativeId,
+            type: "facility.drawdown.approved",
+            referenceId: action.payload.facility.id,
+            direction: "LOOP → KiliMax",
+            status: "Delivered",
+            occurredAt: `Today, ${nowLabel()}`,
+            attempts: 1,
+          },
+          ...state.integrationEvents,
+        ],
+        activities: [
+          {
+            id: `activity-${Date.now()}`,
+            title: "Cooperative facility drawn",
+            detail: `${action.payload.facility.id} approved KES ${action.payload.facility.drawnAmount.toLocaleString("en-KE")} for farmer settlement.`,
+            timestamp: nowLabel(),
+            type: "facility",
+          },
+          ...state.activities,
+        ],
+      };
 
     case "RESET":
       return initialDemoState;
@@ -255,7 +420,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
     const getEligibleAdvance = (farmerId: string) => {
       const farmer = state.farmers.find((item) => item.id === farmerId);
-      if (!farmer || farmer.kycStatus !== "Verified") return 0;
+      const readiness = state.readiness.find((item) => item.farmerId === farmerId);
+      if (
+        !farmer ||
+        farmer.kycStatus !== "Verified" ||
+        readiness?.status !== "Ready"
+      ) {
+        return 0;
+      }
       return Math.max(
         0,
         Math.floor(farmer.monthlyPayable * 0.5 - getOutstandingAdvance(farmerId)),
@@ -273,12 +445,15 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         if (amount <= 0 || amount > eligible) {
           throw new Error("The requested amount exceeds the available demo limit.");
         }
-
+        const farmer = state.farmers.find((item) => item.id === farmerId)!;
         const fee = Math.round(amount * 0.05);
+        const sequence = 5300 + state.advances.length;
         const advance: Advance = {
-          id: `ADV-${4200 + state.advances.length}`,
+          id: `ADV-${sequence}`,
+          cooperativeId: farmer.cooperativeId,
           farmerId,
-          payableReference: `PAY-${farmerId.replace("farmer-", "")}-JUL26`,
+          payableReference: `PAY-${farmer.memberNumber.replace(/\D/g, "")}-JUL26`,
+          offerId: `OFR-${92000 + state.advances.length}`,
           grossAmount: amount,
           facilityFee: fee,
           netDisbursed: amount - fee,
@@ -286,6 +461,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           callbackStatus: "Received",
           requestedAt: `16 Jul, ${nowLabel()}`,
           disbursedAt: `16 Jul, ${nowLabel()}`,
+          channel: "USSD",
         };
         dispatch({
           type: "REQUEST_ADVANCE",
@@ -295,12 +471,36 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       },
       settleFarmer: (farmerId) =>
         dispatch({ type: "SETTLE_FARMER", payload: { farmerId } }),
+      setFacilityPayoutMode: (facilityId, payoutMode) =>
+        dispatch({
+          type: "SET_FACILITY_PAYOUT_MODE",
+          payload: { facilityId, payoutMode },
+        }),
+      drawFacility: (cooperativeId, amount, payoutMode) => {
+        const facility: CooperativeFacility = {
+          id: `FAC-${2300 + state.facilities.length}`,
+          cooperativeId,
+          approvedLimit: 1500000,
+          drawnAmount: amount,
+          repaidAmount: 0,
+          payoutMode,
+          status: "Drawn",
+          purpose: "Farmer milk settlement batch",
+          farmerCount: payoutMode === "Direct farmer payout" ? 64 : 92,
+          approvedAt: "16 Jul 2026",
+          settlementReference: `SET-${cooperativeId.toUpperCase()}-JUL-04`,
+        };
+        dispatch({ type: "DRAW_FACILITY", payload: { facility } });
+        return facility;
+      },
       resetDemo: () => {
         window.localStorage.removeItem(STORAGE_KEY);
         dispatch({ type: "RESET" });
       },
       getOutstandingAdvance,
       getEligibleAdvance,
+      getReadiness: (farmerId) =>
+        state.readiness.find((item) => item.farmerId === farmerId),
     };
   }, [state]);
 

@@ -39,9 +39,11 @@ export function VerificationPage() {
   const allPending = useMemo(
     () =>
       state.collections.filter(
-        (item) => item.status === "Pending verification",
+        (item) =>
+          item.status === "Pending verification" &&
+          item.cooperativeId === state.cooperatives[0]?.id,
       ),
-    [state.collections],
+    [state.collections, state.cooperatives],
   );
   const importedPending = useMemo(
     () =>
@@ -149,7 +151,7 @@ export function VerificationPage() {
             appearance="primary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
-            onClick={() => navigate("/collections")}
+            onClick={() => navigate("/field")}
           >
             {t("Open field app", "打开现场应用")}
           </Button>
@@ -229,7 +231,7 @@ export function VerificationPage() {
                   appearance="primary"
                   icon={<ArrowRight size={17} />}
                   iconPosition="after"
-                  onClick={() => navigate("/payables")}
+                  onClick={() => navigate("/coop/payables")}
                 >
                   {t("View farmer payables", "查看奶农应付款")}
                 </Button>

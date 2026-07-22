@@ -6,10 +6,37 @@ export type CollectionStatus =
   | "Disputed";
 export type AdvanceStatus = "Disbursed" | "Repaid" | "Suspended";
 export type CallbackStatus = "Received" | "Pending" | "Failed";
-export type CollectionSource = "Field app" | "AI extraction";
+export type CollectionSource = "Field app" | "AI extraction" | "Existing ERP";
+export type IntegrationMode =
+  | "KiliMax Full Stack"
+  | "Existing ERP Connected"
+  | "Onboarding";
+export type PartnerStatus = "Live" | "Attention" | "Onboarding" | "Suspended";
+export type ReadinessStatus = "Ready" | "Review" | "Blocked";
+export type FacilityStatus = "Approved" | "Drawn" | "Partially repaid" | "Repaid" | "Suspended";
+export type FacilityPayoutMode = "Controlled account" | "Direct farmer payout";
+export type RepaymentStatus = "Matched" | "Pending" | "Exception";
+export type EventStatus = "Delivered" | "Pending" | "Failed" | "Retried";
+
+export interface Cooperative {
+  id: string;
+  name: string;
+  region: string;
+  integrationMode: IntegrationMode;
+  status: PartnerStatus;
+  farmersCount: number;
+  agentsCount: number;
+  routesCount: number;
+  dataQuality: number;
+  currentPayables: number;
+  outstandingAdvance: number;
+  lastSyncAt: string;
+  processorLabel: string;
+}
 
 export interface Farmer {
   id: string;
+  cooperativeId: string;
   memberNumber: string;
   name: string;
   phone: string;
@@ -17,10 +44,40 @@ export interface Farmer {
   kycStatus: KycStatus;
   monthlyPayable: number;
   lastDeliveryDate: string;
+  loopCustomerId?: string;
+  joinedAt: string;
+  activeCows: number;
+  paymentChannel: "M-PESA" | "Bank account";
+}
+
+export interface FieldAgent {
+  id: string;
+  cooperativeId: string;
+  name: string;
+  phone: string;
+  assignedRouteIds: string[];
+  collectionsToday: number;
+  litresToday: number;
+  syncStatus: "Synced" | "Queued";
+  varianceRate: number;
+}
+
+export interface CollectionRoute {
+  id: string;
+  cooperativeId: string;
+  name: string;
+  region: string;
+  agentId: string;
+  assignedFarmers: number;
+  visitedFarmers: number;
+  plannedLitres: number;
+  collectedLitres: number;
+  status: "In progress" | "Completed" | "Not started";
 }
 
 export interface MilkCollection {
   id: string;
+  cooperativeId: string;
   farmerId: string;
   agentName: string;
   route: string;
@@ -35,12 +92,30 @@ export interface MilkCollection {
   syncStatus: "Synced" | "Queued";
   source?: CollectionSource;
   importBatchId?: string;
+  receiptNumber?: string;
+}
+
+export interface ReadinessEvidence {
+  label: string;
+  value: string;
+  result: "Positive" | "Neutral" | "Attention";
+}
+
+export interface CreditReadiness {
+  farmerId: string;
+  cooperativeId: string;
+  status: ReadinessStatus;
+  evidence: ReadinessEvidence[];
+  reason: string;
+  updatedAt: string;
 }
 
 export interface Advance {
   id: string;
+  cooperativeId: string;
   farmerId: string;
   payableReference: string;
+  offerId: string;
   grossAmount: number;
   facilityFee: number;
   netDisbursed: number;
@@ -48,6 +123,45 @@ export interface Advance {
   callbackStatus: CallbackStatus;
   requestedAt: string;
   disbursedAt: string;
+  channel: "USSD" | "Farmer app";
+}
+
+export interface CooperativeFacility {
+  id: string;
+  cooperativeId: string;
+  approvedLimit: number;
+  drawnAmount: number;
+  repaidAmount: number;
+  payoutMode: FacilityPayoutMode;
+  status: FacilityStatus;
+  purpose: string;
+  farmerCount: number;
+  approvedAt: string;
+  settlementReference: string;
+}
+
+export interface Repayment {
+  id: string;
+  cooperativeId: string;
+  product: "Farmer Advance" | "Cooperative Facility";
+  referenceId: string;
+  settlementBatch: string;
+  amount: number;
+  status: RepaymentStatus;
+  initiatedAt: string;
+  completedAt?: string;
+  difference: number;
+}
+
+export interface IntegrationEvent {
+  id: string;
+  cooperativeId: string;
+  type: string;
+  referenceId: string;
+  direction: "KiliMax → LOOP" | "LOOP → KiliMax" | "ERP → KiliMax";
+  status: EventStatus;
+  occurredAt: string;
+  attempts: number;
 }
 
 export interface Activity {
@@ -55,13 +169,20 @@ export interface Activity {
   title: string;
   detail: string;
   timestamp: string;
-  type: "collection" | "verification" | "advance" | "settlement";
+  type: "collection" | "verification" | "advance" | "settlement" | "facility";
 }
 
 export interface DemoState {
+  cooperatives: Cooperative[];
   farmers: Farmer[];
+  agents: FieldAgent[];
+  routes: CollectionRoute[];
   collections: MilkCollection[];
+  readiness: CreditReadiness[];
   advances: Advance[];
+  facilities: CooperativeFacility[];
+  repayments: Repayment[];
+  integrationEvents: IntegrationEvent[];
   activities: Activity[];
   settledFarmerIds: string[];
 }

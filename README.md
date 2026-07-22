@@ -1,16 +1,17 @@
 # LOOP Dairy Cooperative Demo
 
-Interactive frontend demo for the proposed KiliMax and LOOP dairy workflow.
+Interactive procurement concept for a connected KiliMax and LOOP dairy product suite.
 
-## What the demo shows
+## Product surfaces
 
-1. A field agent records an original milk collection draft.
-2. The cooperative office verifies quantity, quality, and price.
-3. A confirmed farmer payable becomes eligible for LOOP evaluation.
-4. The farmer opts in through a USSD simulation.
-5. LOOP returns a loan-disbursement callback.
-6. The cooperative runs settlement check-off and reconciliation.
-7. An AI operations copilot prioritizes explainable verification, KYC, and quantity signals; optional paper import supports migration, backfill, and recovery without duplicate entry.
+1. **Cooperative Operations Web** — members, routes, milk ledger, verification, payables, advances, settlement and reconciliation.
+2. **Field Agent App** — route work, farmer identification, draft collection, receipts and sync.
+3. **Farmer USSD** — the phase-one feature-phone channel for balances and voluntary advance requests.
+4. **Optional Farmer App** — a richer smartphone experience for records, receipts and finance visibility.
+5. **LOOP Partner Operations concept** — cooperative portfolio, data readiness, finance references, recovery and integration exceptions. It is explicitly not a replacement for LOOP core lending.
+6. **Three-flow map** — physical milk, operational information and money movements shown separately.
+
+The suite supports two cooperative adoption modes: KiliMax Full Stack for paper-based partners, and Existing ERP Connected through a standardised adapter.
 
 ## Run locally
 
@@ -23,12 +24,12 @@ Open `http://127.0.0.1:4173`.
 
 ## Recommended demo path
 
-- Field collection
-- Verification
-- Farmer payables
-- Farmer USSD
-- LOOP integration
-- Settlement
+- Product suite hub
+- Cooperative Operations Web
+- Field Agent App and verification
+- Farmer USSD and optional Farmer App
+- LOOP Partner Operations concept
+- Goods, information and money-flow map
 
 The application stores demo progress in browser local storage. Use **Reset sample data** in the navigation to restart the flow.
 
@@ -44,5 +45,7 @@ The **Demo guide** now includes a page-by-page English or Chinese word-for-word 
 - Legal guarantee and shortfall responsibility are not modeled.
 - Callback fields are illustrative and are not a final LOOP API contract.
 - Field-app capture is the standard path. AI extraction is an optional transition, backfill, and recovery concept based on sample data—not duplicate entry, production OCR, or a credit model.
+- `Ready / Review / Blocked` is an explainable operational data-readiness status, not a LOOP credit score or approval.
+- The Cooperative Milk Purchase Facility is a separate proposed extension with the cooperative as borrower. It is not mixed into the current Farmer Advance model.
 
 These assumptions are visible inside the demo and remain configurable pending written LOOP product and API rules.

@@ -101,7 +101,9 @@ export function CollectionsPage() {
                       value={farmerId}
                       onChange={(event) => setFarmerId(event.target.value)}
                     >
-                      {state.farmers.map((item) => (
+                      {state.farmers
+                        .filter((item) => item.cooperativeId === state.cooperatives[0]?.id)
+                        .map((item) => (
                         <option value={item.id} key={item.id}>
                           {item.memberNumber}, {item.name}
                         </option>
@@ -199,7 +201,7 @@ export function CollectionsPage() {
             appearance="secondary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
-            onClick={() => navigate("/verification")}
+            onClick={() => navigate("/coop/verification")}
           >
             {t("Open verification queue", "打开复核队列")}
           </Button>

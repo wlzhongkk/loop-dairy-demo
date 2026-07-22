@@ -2,7 +2,7 @@
 
 ## Design read
 
-Trust-first B2B operations product for dairy cooperatives and financial stakeholders. The interface uses a restrained enterprise language and custom Fluent UI foundations.
+Trust-first multi-role product suite for dairy cooperatives, field agents, farmers and LOOP partner operations. The interface presents real workspaces rather than a narrated process.
 
 ## Design dials
 
@@ -18,6 +18,9 @@ Trust-first B2B operations product for dairy cooperatives and financial stakehol
 4. Financial assumptions must be labeled as demo assumptions.
 5. One primary action per screen.
 6. AI prepares draft data and recommendations; cooperative staff confirm operational truth.
+7. Every role gets an independent shell, navigation and identity.
+8. The Milk Record Passport carries shared IDs across products without merging system ownership.
+9. Goods, information and money flows must remain visually and semantically distinct.
 
 ## Visual language
 
@@ -28,6 +31,22 @@ Trust-first B2B operations product for dairy cooperatives and financial stakehol
 - Radius: 12px surfaces, 8px inputs, full pill only for status badges.
 - Motion: 180-240ms transitions for feedback and state changes only.
 - Icons: Phosphor, 20px default, regular weight.
+- Domain signature: milk-white surfaces, stainless-grey borders, cooperative green, paper-ledger beige and amber exceptions.
+
+## Product architecture
+
+- **Cooperative Web:** dense operational tables, verification gates, payables, check-off and reconciliation.
+- **Field Agent App:** touch-first route execution and draft evidence capture.
+- **Farmer USSD:** phase-one primary farmer channel.
+- **Farmer App:** optional smartphone channel, never required for feature-phone access.
+- **LOOP Partner Operations:** a labelled concept surface for partner visibility and exceptions; never presented as LOOP core lending.
+- **Integration modes:** KiliMax Full Stack and Existing ERP Connected.
+
+## Responsibility boundary
+
+- Cooperative/KiliMax owns collection, quantity/quality verification, price, payable, deduction and settlement evidence.
+- LOOP owns KYC, eligibility, offer, consent, loan decision, disbursement and repayment status.
+- Shared identifiers and event callbacks support cross-system reconciliation.
 
 ## Accessibility
 
