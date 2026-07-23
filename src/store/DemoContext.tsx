@@ -11,16 +11,20 @@ import type {
   Advance,
   CooperativeFacility,
   CreditReadiness,
+  CreateCollectionRunInput,
   DemoState,
   DraftCollectionInput,
   FacilityPayoutMode,
   VerificationInput,
+  CollectionRunStatus,
 } from "../types";
 
-const STORAGE_KEY = "loop-dairy-product-suite-state-v2";
+const STORAGE_KEY = "loop-dairy-product-suite-state-v6";
 
 type Action =
   | { type: "ADD_DRAFT"; payload: DraftCollectionInput }
+  | { type: "CREATE_COLLECTION_RUN"; payload: CreateCollectionRunInput }
+  | { type: "SET_COLLECTION_RUN_STATUS"; payload: { runId: string; status: CollectionRunStatus } }
   | { type: "CONFIRM_COLLECTION"; payload: VerificationInput }
   | {
       type: "REQUEST_ADVANCE";
@@ -37,6 +41,8 @@ type Action =
 interface DemoContextValue {
   state: DemoState;
   addDraftCollection: (input: DraftCollectionInput) => void;
+  createCollectionRun: (input: CreateCollectionRunInput) => string;
+  setCollectionRunStatus: (runId: string, status: CollectionRunStatus) => void;
   confirmCollection: (input: VerificationInput) => void;
   requestAdvance: (farmerId: string, amount: number) => Advance;
   settleFarmer: (farmerId: string) => void;
@@ -65,6 +71,67 @@ function nowLabel() {
 
 function reducer(state: DemoState, action: Action): DemoState {
   switch (action.type) {
+    case "CREATE_COLLECTION_RUN": {
+      const route = state.routes.find((item) => item.id === action.payload.routeId);
+      const agent = state.agents.find((item) => item.id === action.payload.agentId);
+      if (!route || !agent) return state;
+      const sequence = state.collectionRuns.length + 1;
+      const routeCode = route.name.split(" ")[0].slice(0, 1).toUpperCase();
+      const shiftCode = action.payload.shift === "Morning" ? "AM" : "PM";
+      const runId = `RUN-${routeCode}-0722-${shiftCode}-${sequence}`;
+      return {
+        ...state,
+        collectionRuns: [
+          {
+            id: runId,
+            cooperativeId: route.cooperativeId,
+            routeId: route.id,
+            routeName: route.name,
+            date: action.payload.date,
+            shift: action.payload.shift,
+            agentId: agent.id,
+            agentName: agent.name,
+            plannedFarmers: action.payload.plannedFarmers,
+            visitedFarmers: 0,
+            plannedLitres: action.payload.plannedLitres,
+            collectedLitres: 0,
+            collectionIds: [],
+            containers: 0,
+            status: "Assigned",
+            publishedAt: `Today, ${nowLabel()}`,
+          },
+          ...state.collectionRuns,
+        ],
+        activities: [
+          {
+            id: `activity-run-${Date.now()}`,
+            title: "Collection run published",
+            detail: `${runId} assigned ${route.name} to ${agent.name}.`,
+            timestamp: nowLabel(),
+            type: "task",
+          },
+          ...state.activities,
+        ],
+      };
+    }
+
+    case "SET_COLLECTION_RUN_STATUS":
+      return {
+        ...state,
+        collectionRuns: state.collectionRuns.map((run) =>
+          run.id === action.payload.runId
+            ? {
+                ...run,
+                status: action.payload.status,
+                acceptedAt: action.payload.status === "Accepted" ? `Today, ${nowLabel()}` : run.acceptedAt,
+                startedAt: action.payload.status === "Collecting" ? `Today, ${nowLabel()}` : run.startedAt,
+                departedAt: action.payload.status === "In transit" ? nowLabel() : run.departedAt,
+                arrivedAt: action.payload.status === "Arrived" ? nowLabel() : run.arrivedAt,
+              }
+            : run,
+        ),
+      };
+
     case "ADD_DRAFT": {
       if (
         action.payload.importBatchId &&
@@ -100,9 +167,22 @@ function reducer(state: DemoState, action: Action): DemoState {
             source: action.payload.source ?? "Field app",
             importBatchId: action.payload.importBatchId,
             receiptNumber: `RCT-${sequence}`,
+            runId: action.payload.runId,
           },
           ...state.collections,
         ],
+        collectionRuns: action.payload.runId
+          ? state.collectionRuns.map((run) =>
+              run.id === action.payload.runId
+                ? {
+                    ...run,
+                    visitedFarmers: Math.min(run.plannedFarmers, run.visitedFarmers + 1),
+                    collectedLitres: run.collectedLitres + action.payload.litres,
+                    collectionIds: [collectionId, ...run.collectionIds],
+                  }
+                : run,
+            )
+          : state.collectionRuns,
         integrationEvents: [
           {
             id: `EVT-${Date.now()}`,
@@ -436,6 +516,16 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
     return {
       state,
+      createCollectionRun: (input) => {
+        const route = state.routes.find((item) => item.id === input.routeId);
+        const shiftCode = input.shift === "Morning" ? "AM" : "PM";
+        const routeCode = route?.name.split(" ")[0].slice(0, 1).toUpperCase() ?? "X";
+        const runId = `RUN-${routeCode}-0722-${shiftCode}-${state.collectionRuns.length + 1}`;
+        dispatch({ type: "CREATE_COLLECTION_RUN", payload: input });
+        return runId;
+      },
+      setCollectionRunStatus: (runId, status) =>
+        dispatch({ type: "SET_COLLECTION_RUN_STATUS", payload: { runId, status } }),
       addDraftCollection: (input) =>
         dispatch({ type: "ADD_DRAFT", payload: input }),
       confirmCollection: (input) =>

@@ -68,7 +68,7 @@ export function OverviewPage() {
           <Sparkle size={20} weight="fill" />
         </div>
         <div>
-          <strong>{t("AI operations copilot: turn live data into priorities", "AI 运营助手：把实时数据转化为行动优先级")}</strong>
+          <strong>{t("Smart exception center: turn live data into priorities", "智能异常中心：把实时数据转化为行动优先级")}</strong>
           <span>{t("Surface verification backlogs, KYC blockers, and quantity patterns with evidence—not automated credit decisions.", "基于证据提示复核积压、KYC 阻塞和数量差异，但不替代金融决策。")}</span>
         </div>
         <Button
@@ -77,7 +77,7 @@ export function OverviewPage() {
           iconPosition="after"
           onClick={() => navigate("/ai-workbench")}
         >
-          {t("Open AI copilot", "打开 AI 运营助手")}
+          {t("Open exception center", "打开智能异常中心")}
         </Button>
       </section>
 
@@ -179,7 +179,7 @@ export function OverviewPage() {
                     className="action-row"
                     type="button"
                     key={collection.id}
-                    onClick={() => navigate("/verification")}
+                    onClick={() => navigate(`/coop/collections/review?collection=${collection.id}&stage=reweigh`)}
                   >
                     <span className="action-row__icon action-row__icon--warning">
                       <WarningCircle size={19} />
@@ -209,14 +209,14 @@ export function OverviewPage() {
               <button
                 className="action-row"
                 type="button"
-                onClick={() => navigate("/settlement")}
+                onClick={() => navigate("/coop/payables?view=batches")}
               >
                 <span className="action-row__icon">
                   <Bank size={19} />
                 </span>
                 <span>
-                  <strong>{t("Prepare settlement check-off", "准备结算代扣")}</strong>
-                  <small>{t("One or more advances can be reconciled.", "已有一笔或多笔垫款可以对账。")}</small>
+                  <strong>{t("Review settlement batch", "审核结算批次")}</strong>
+                  <small>{t("Automatic check-offs are ready for allocation approval.", "系统自动生成的代扣已进入分配审批。")}</small>
                 </span>
                 <ArrowRight size={17} />
               </button>

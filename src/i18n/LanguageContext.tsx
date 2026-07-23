@@ -54,6 +54,13 @@ const statusTranslations: Record<string, string> = {
   "Pending verification": "待复核",
   Queued: "排队中",
   Draft: "草稿",
+  Assigned: "已分配",
+  Accepted: "已接收",
+  Collecting: "收奶中",
+  "Collection completed": "收奶完成",
+  "In transit": "运输中",
+  Arrived: "已到站",
+  "Handed over": "已交接",
   Disputed: "有争议",
   Rejected: "已拒绝",
   Suspended: "已暂停",
@@ -75,7 +82,6 @@ const statusTranslations: Record<string, string> = {
   Delivered: "已投递",
   Retried: "已重试",
   "KiliMax Full Stack": "KiliMax 全栈",
-  "Existing ERP Connected": "已连接现有 ERP",
   "Controlled account": "受控账户",
   "Direct farmer payout": "直接支付奶农",
 };
@@ -96,6 +102,7 @@ export function localizeRoute(route: string, language: Language) {
 }
 
 const activityTitleTranslations: Record<string, string> = {
+  "Collection run published": "收奶任务已发布",
   "Delivery confirmed": "交奶已确认",
   "Field record synced": "现场记录已同步",
   "Batch received": "批次已接收",

@@ -1,526 +1,412 @@
 import {
   ArrowRight,
-  Brain,
   CheckCircle,
-  FileText,
-  Lightbulb,
-  MagicWand,
-  Scan,
+  ClipboardText,
+  Clock,
+  Database,
+  MagnifyingGlass,
+  PlugsConnected,
+  Receipt,
   ShieldCheck,
   Sparkle,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { Button, Spinner } from "@fluentui/react-components";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, Input, Select } from "@fluentui/react-components";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
-import { useDemo } from "../store/DemoContext";
+import { ProductBadge } from "../components/ProductBadge";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useDemo } from "../store/DemoContext";
 
-type ExtractionStage = "ready" | "processing" | "review" | "imported";
-const AI_BATCH_ID = "AI-1607-NORTH-01";
+type FindingStatus = "Open" | "Acknowledged" | "Resolved";
+type FindingSeverity = "Urgent" | "Review" | "Notice";
+type FindingModule =
+  | "Milk records"
+  | "LOOP onboarding"
+  | "Farmer payables"
+  | "Reconciliation"
+  | "Integration";
 
-const extractedRows = [
-  {
-    memberNumber: "MBR-1042",
-    farmerId: "farmer-1042",
-    farmer: "Mary Wanjiku",
-    litres: 46,
-    route: "North route",
-    agentName: "Grace Muthoni",
-    confidence: 99,
-  },
-  {
-    memberNumber: "MBR-1187",
-    farmerId: "farmer-1187",
-    farmer: "Peter Otieno",
-    litres: 39,
-    route: "North route",
-    agentName: "Grace Muthoni",
-    confidence: 96,
-  },
-  {
-    memberNumber: "MBR-1234",
-    farmerId: "farmer-1234",
-    farmer: "Amina Njeri",
-    litres: 31,
-    route: "North route",
-    agentName: "Grace Muthoni",
-    confidence: 84,
-  },
-];
-
-function formatKes(value: number) {
-  return `KES ${value.toLocaleString("en-KE")}`;
+interface Finding {
+  id: string;
+  severity: FindingSeverity;
+  module: FindingModule;
+  title: string;
+  summary: string;
+  record: string;
+  evidence: string[];
+  recommendation: string;
+  owner: string;
+  route: string;
+  status: FindingStatus;
+  updatedAt: string;
 }
 
 export function AIWorkbenchPage() {
-  const { state, addDraftCollection } = useDemo();
-  const { t } = useLanguage();
+  const { state } = useDemo();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
-  const [stage, setStage] = useState<ExtractionStage>("ready");
-  const [lowConfidenceConfirmed, setLowConfidenceConfirmed] = useState(false);
-  const [queueBeforeImport, setQueueBeforeImport] = useState<number | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [moduleFilter, setModuleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
+  const [statusOverrides, setStatusOverrides] = useState<Record<string, FindingStatus>>({});
+
   const cooperativeId = state.cooperatives[0]?.id;
-
-  useEffect(
-    () => () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    },
-    [],
+  const pendingCollections = state.collections.filter(
+    (item) =>
+      item.cooperativeId === cooperativeId &&
+      item.status === "Pending verification",
   );
-
-  const brief = useMemo(() => {
-    const pending = state.collections.filter(
-      (item) =>
-        item.status === "Pending verification" &&
-        item.cooperativeId === cooperativeId,
-    );
-    const confirmed = state.collections.filter(
-      (item) =>
-        item.status === "Confirmed" &&
-        item.confirmedLitres != null &&
-        item.cooperativeId === cooperativeId,
-    );
-    const adjustedLitres = confirmed.reduce(
-      (sum, item) => sum + Math.abs(item.fieldLitres - (item.confirmedLitres ?? 0)),
-      0,
-    );
-    const pendingKyc = state.farmers.filter(
-      (item) =>
-        item.kycStatus === "Pending" && item.cooperativeId === cooperativeId,
-    );
-    const outstanding = state.advances
-      .filter(
-        (item) =>
-          item.status === "Disbursed" && item.cooperativeId === cooperativeId,
-      )
-      .reduce((sum, item) => sum + item.grossAmount, 0);
-
-    return { pending, confirmed, adjustedLitres, pendingKyc, outstanding };
-  }, [state]);
-
-  const importedBatch = useMemo(
-    () =>
-      state.collections.filter(
-        (item) => item.importBatchId === AI_BATCH_ID,
+  const pendingKycFarmer = state.farmers.find(
+    (item) => item.cooperativeId === cooperativeId && item.kycStatus === "Pending",
+  );
+  const exceptionRepayment = state.repayments.find(
+    (item) => item.cooperativeId === cooperativeId && item.status === "Exception",
+  );
+  const failedEvent = state.integrationEvents.find(
+    (item) => item.cooperativeId === cooperativeId && item.status === "Failed",
+  );
+  const financedPayableFarmer = state.farmers.find(
+    (farmer) =>
+      state.advances.some(
+        (advance) =>
+          advance.farmerId === farmer.id && advance.status === "Disbursed",
       ),
-    [state.collections],
   );
 
-  const currentFlowStep =
-    stage === "ready" ? 1 : stage === "processing" ? 2 : stage === "review" ? 3 : 4;
+  const findings = useMemo<Finding[]>(() => {
+    const firstPending = pendingCollections[0];
+    const rows: Finding[] = [
+      {
+        id: "AIF-2401",
+        severity: "Urgent",
+        module: "Milk records",
+        title: t(
+          `${pendingCollections.length} milk records cannot post yet`,
+          `${pendingCollections.length} 条收奶记录尚不能入账`,
+        ),
+        summary: t(
+          "Field quantities are present, but cooperative reweighing or quality checks are incomplete.",
+          "现场数量已经记录，但合作社复称或质检尚未完成。",
+        ),
+        record: firstPending?.id ?? "COL-2473",
+        evidence: [
+          t("Status: awaiting acceptance", "状态：等待验收"),
+          t(
+            `Field quantity: ${firstPending?.fieldLitres ?? 76} L`,
+            `现场数量：${firstPending?.fieldLitres ?? 76} L`,
+          ),
+          t("No posted purchase receipt", "尚未生成已过账采购入库单"),
+        ],
+        recommendation: t(
+          "Open the acceptance record, complete reweighing and quality inspection, then post the purchase receipt.",
+          "打开验收记录，完成复称与质检，再过账采购入库单。",
+        ),
+        owner: t("Milk intake supervisor", "收奶主管"),
+        route: `/coop/collections/review?collection=${firstPending?.id ?? "COL-2473"}&stage=reweigh`,
+        status: "Open",
+        updatedAt: "09:18",
+      },
+      {
+        id: "AIF-2402",
+        severity: "Urgent",
+        module: "LOOP onboarding",
+        title: t(
+          `${pendingKycFarmer?.name ?? "Amina Njeri"} cannot receive a LOOP offer`,
+          `${pendingKycFarmer?.name ?? "Amina Njeri"} 暂时无法获得 LOOP Offer`,
+        ),
+        summary: t(
+          "The farmer has operating records, but LOOP KYC has not returned a completed result.",
+          "该奶农已有运营记录，但 LOOP KYC 尚未返回完成结果。",
+        ),
+        record: pendingKycFarmer?.memberNumber ?? "MBR-1234",
+        evidence: [
+          t("Cooperative membership: active", "合作社成员关系：有效"),
+          t("LOOP service consent: recorded", "LOOP 服务授权：已记录"),
+          t("KYC result: pending", "KYC 结果：处理中"),
+        ],
+        recommendation: t(
+          "Open the farmer onboarding record and verify whether LOOP needs another document or a callback retry.",
+          "打开奶农服务开通记录，检查 LOOP 是否需要补充资料或重试回调。",
+        ),
+        owner: t("Member services", "会员服务人员"),
+        route: `/coop/onboarding?farmer=${pendingKycFarmer?.id ?? "farmer-1234"}`,
+        status: "Open",
+        updatedAt: "09:12",
+      },
+      {
+        id: "AIF-2403",
+        severity: "Review",
+        module: "Farmer payables",
+        title: t(
+          "Payable includes an active LOOP check-off",
+          "应付单包含一笔有效的 LOOP 代扣",
+        ),
+        summary: t(
+          "The payable can be settled, but the reserved LOOP amount and farmer residual must remain linked to the same batch.",
+          "该应付单可以结算，但 LOOP 预留金额与奶农剩余款必须进入同一个结算批次。",
+        ),
+        record: financedPayableFarmer
+          ? `PAY-${financedPayableFarmer.memberNumber.replace(/\D/g, "")}-JUL26`
+          : "PAY-1042-JUL26",
+        evidence: [
+          t("Gross payable: KES 10,000", "应付总额：KES 10,000"),
+          t("Reserved check-off: KES 3,000", "预留代扣：KES 3,000"),
+          t("Farmer residual: KES 7,000", "奶农剩余款：KES 7,000"),
+        ],
+        recommendation: t(
+          "Review the automatically generated settlement allocation before approval. Do not enter another deduction manually.",
+          "审批前复核系统自动生成的结算分配，不要重复手工登记代扣。",
+        ),
+        owner: t("Cooperative finance", "合作社财务"),
+        route: financedPayableFarmer
+          ? `/coop/payables?payable=PAY-${financedPayableFarmer.memberNumber.replace(/\D/g, "")}-JUL26`
+          : "/coop/payables?payable=PAY-1042-JUL26",
+        status: "Acknowledged",
+        updatedAt: "08:56",
+      },
+      {
+        id: "AIF-2404",
+        severity: "Urgent",
+        module: "Reconciliation",
+        title: t(
+          "LOOP repayment is lower than the reserved check-off",
+          "LOOP 实收低于已预留代扣金额",
+        ),
+        summary: t(
+          "The settlement reference is linked, but the received amount does not match the expected repayment.",
+          "结算编号已经关联，但 LOOP 实收金额与应还金额不一致。",
+        ),
+        record: exceptionRepayment?.id ?? "RPY-5299",
+        evidence: [
+          t(
+            `Expected: KES ${(exceptionRepayment?.expectedAmount ?? 3000).toLocaleString("en-KE")}`,
+            `应还：KES ${(exceptionRepayment?.expectedAmount ?? 3000).toLocaleString("en-KE")}`,
+          ),
+          t(
+            `Received: KES ${(exceptionRepayment?.amount ?? 2850).toLocaleString("en-KE")}`,
+            `实收：KES ${(exceptionRepayment?.amount ?? 2850).toLocaleString("en-KE")}`,
+          ),
+          t(
+            `Difference: KES ${Math.abs(exceptionRepayment?.difference ?? -150).toLocaleString("en-KE")}`,
+            `差额：KES ${Math.abs(exceptionRepayment?.difference ?? -150).toLocaleString("en-KE")}`,
+          ),
+        ],
+        recommendation: t(
+          "Review the bank reference and LOOP repayment callback before reopening the settlement batch.",
+          "在重新打开结算批次前，核对银行流水与 LOOP 还款回调。",
+        ),
+        owner: t("Cooperative finance", "合作社财务"),
+        route: `/coop/reconciliation?repayment=${exceptionRepayment?.id ?? "RPY-5299"}`,
+        status: "Open",
+        updatedAt: "08:41",
+      },
+      {
+        id: "AIF-2405",
+        severity: "Review",
+        module: "Integration",
+        title: t(
+          "A LOOP callback reached the retry threshold",
+          "一条 LOOP 回调已达到重试阈值",
+        ),
+        summary: t(
+          "The event passed schema checks, but the target service did not acknowledge delivery.",
+          "事件已通过数据格式校验，但目标服务未确认接收。",
+        ),
+        record: failedEvent?.id ?? "EVT-REP-7114",
+        evidence: [
+          t("HTTP response: 503", "HTTP 响应：503"),
+          t(`Attempts: ${failedEvent?.attempts ?? 3} / 3`, `投递次数：${failedEvent?.attempts ?? 3} / 3`),
+          t("Idempotency key retained", "幂等键已保留"),
+        ],
+        recommendation: t(
+          "Open the event, confirm the upstream service status and queue a safe retry with the same idempotency key.",
+          "打开事件，确认上游服务状态，并使用相同幂等键安全重试。",
+        ),
+        owner: t("KiliMax integration operations", "KiliMax 集成运维"),
+        route: `/coop/integration?event=${failedEvent?.referenceId ?? failedEvent?.id ?? "REP-7114"}`,
+        status: "Open",
+        updatedAt: "08:33",
+      },
+    ];
+    return rows.map((item) => ({
+      ...item,
+      status: statusOverrides[item.id] ?? item.status,
+    }));
+  }, [
+    exceptionRepayment,
+    failedEvent,
+    financedPayableFarmer,
+    language,
+    pendingCollections,
+    pendingKycFarmer,
+    statusOverrides,
+  ]);
 
-  const runExtraction = () => {
-    setStage("processing");
-    setLowConfidenceConfirmed(false);
-    timerRef.current = window.setTimeout(() => {
-      setStage("review");
-      timerRef.current = null;
-    }, 900);
-  };
+  const visibleFindings = findings.filter((item) => {
+    const matchesQuery = `${item.id} ${item.title} ${item.record} ${item.module}`
+      .toLowerCase()
+      .includes(query.toLowerCase());
+    const matchesModule = moduleFilter === "all" || item.module === moduleFilter;
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "active" && item.status !== "Resolved") ||
+      item.status === statusFilter;
+    return matchesQuery && matchesModule && matchesStatus;
+  });
+  const [selectedId, setSelectedId] = useState("AIF-2401");
+  const selected =
+    findings.find((item) => item.id === selectedId) ?? visibleFindings[0] ?? findings[0];
+  const openCount = findings.filter((item) => item.status === "Open").length;
+  const urgentCount = findings.filter(
+    (item) => item.status !== "Resolved" && item.severity === "Urgent",
+  ).length;
+  const acknowledgedCount = findings.filter(
+    (item) => item.status === "Acknowledged",
+  ).length;
 
-  const importDrafts = () => {
-    setQueueBeforeImport(brief.pending.length - importedBatch.length);
-    extractedRows.forEach((row) => {
-      addDraftCollection({
-        farmerId: row.farmerId,
-        litres: row.litres,
-        route: row.route,
-        agentName: row.agentName,
-        source: "AI extraction",
-        importBatchId: AI_BATCH_ID,
-      });
-    });
-    setStage("imported");
-  };
-
-  const reviewImportedDrafts = () => {
-    navigate(`/verification?source=ai&batch=${encodeURIComponent(AI_BATCH_ID)}`);
-  };
-
-  const flowSteps = [
-    t("Paper source", "纸质单据"),
-    t("AI drafts", "AI 草稿"),
-    t("Human check", "人工确认"),
-    t("Verification queue", "复核队列"),
-  ];
+  const severityTone = (severity: FindingSeverity) =>
+    severity === "Urgent" ? "assumption" : severity === "Review" ? "sample" : "confirmed";
 
   return (
-    <div className="page ai-page">
+    <div className="page ai-operations-page">
       <PageHeader
-        title={t("AI operations copilot", "AI 运营助手")}
-        description={t("Turn live cooperative data into an explainable morning priority list while people retain operational control and LOOP retains credit decisions.", "将合作社实时数据转化为可解释的每日行动优先级；业务确认仍由人员负责，金融决策仍由 LOOP 负责。")}
+        title={t("Smart exception center", "智能异常中心")}
+        description={t(
+          "A prioritized exception inbox built from cooperative records. AI explains the signal and opens the exact record; people still make every operational decision.",
+          "基于合作社业务记录生成的异常处理队列。AI 解释信号并跳转到具体单据，所有业务决定仍由人员完成。",
+        )}
         actions={
-          <span className="ai-concept-label">
-            <Sparkle size={15} weight="fill" /> {t("AI concept demo", "AI 概念演示")}
-          </span>
+          <ProductBadge tone="sample">
+            <Sparkle size={15} weight="fill" /> {t("Explainable suggestions", "可解释建议")}
+          </ProductBadge>
         }
       />
 
-      <section className="ai-use-scope" aria-label={t("When to use paper import", "纸质导入适用范围")}>
-        <div className="ai-use-scope__lead">
-          <span className="ai-use-scope__eyebrow">{t("Standard operating path", "标准运营路径")}</span>
-          <strong>{t("Field app → cooperative verification", "现场 APP → 合作社复核")}</strong>
-          <p>{t("For digitized cooperatives, agents capture milk once in the field app. No paper copy or duplicate entry is required.", "对于已数字化的合作社，现场人员只需在 APP 中采集一次，不要求再填纸单或重复录入。")}</p>
-        </div>
-        <div className="ai-use-scope__optional">
-          <span className="ai-use-scope__eyebrow">{t("Use this optional path for", "以下情况可使用本能力")}</span>
-          <ul>
-            <li>{t("Onboarding a cooperative that still operates on paper", "帮助仍使用纸质流程的合作社低门槛上线")}</li>
-            <li>{t("Backfilling historical milk records", "补录历史收奶记录")}</li>
-            <li>{t("Recovering data after weak-network or device interruptions", "弱网或设备故障后的应急数据恢复")}</li>
-          </ul>
-        </div>
+      <section className="ai-ops-summary" aria-label={t("AI findings summary", "AI 发现汇总")}>
+        <span><WarningCircle size={20} /><small>{t("Open findings", "待处理发现")}</small><strong>{openCount}</strong><em>{t("Needs an owner", "需要负责人处理")}</em></span>
+        <span><ShieldCheck size={20} /><small>{t("Urgent", "紧急")}</small><strong>{urgentCount}</strong><em>{t("Blocks posting or finance", "阻塞入账或融资")}</em></span>
+        <span><Clock size={20} /><small>{t("Acknowledged", "已接单")}</small><strong>{acknowledgedCount}</strong><em>{t("Work in progress", "正在处理中")}</em></span>
+        <span><CheckCircle size={20} /><small>{t("Resolved today", "今日已解决")}</small><strong>6</strong><em>{t("Human-confirmed outcomes", "均由人员确认结果")}</em></span>
       </section>
 
-      <section className="ai-principle" aria-label={t("AI operating principle", "AI 运行原则")}>
-        <div className="ai-principle__icon">
-          <ShieldCheck size={22} weight="fill" />
-        </div>
-        <div>
-          <strong>{t("AI prepares a draft. People confirm. LOOP decides.", "AI 只生成草稿，人员负责确认，LOOP 负责金融决策。")}</strong>
-          <p>
-            {t("Sample intelligence only. No production OCR, credit scoring, or model accuracy is claimed in this concept.", "仅展示示例智能能力；本概念不承诺生产级 OCR、信用评分或模型准确率。")}
-          </p>
-        </div>
+      <section className="ai-ops-toolbar" aria-label={t("AI finding filters", "AI 发现筛选")}>
+        <Input
+          contentBefore={<MagnifyingGlass size={18} />}
+          value={query}
+          onChange={(_, data) => setQuery(data.value)}
+          placeholder={t("Search finding or business record", "搜索发现或业务单据")}
+        />
+        <Select value={moduleFilter} onChange={(event) => setModuleFilter(event.target.value)}>
+          <option value="all">{t("All modules", "全部业务模块")}</option>
+          <option value="Milk records">{t("Milk records", "收奶记录")}</option>
+          <option value="LOOP onboarding">{t("LOOP onboarding", "LOOP 服务开通")}</option>
+          <option value="Farmer payables">{t("Farmer payables", "奶农应付款")}</option>
+          <option value="Reconciliation">{t("Reconciliation", "还款对账")}</option>
+          <option value="Integration">{t("Integration", "连接监控")}</option>
+        </Select>
+        <Select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+          <option value="active">{t("Active findings", "进行中的发现")}</option>
+          <option value="Open">{t("Open", "待处理")}</option>
+          <option value="Acknowledged">{t("Acknowledged", "已接单")}</option>
+          <option value="Resolved">{t("Resolved", "已解决")}</option>
+          <option value="all">{t("All statuses", "全部状态")}</option>
+        </Select>
+        <span>{visibleFindings.length} {t("findings", "条发现")}</span>
       </section>
 
-      <section className="ai-optional-heading">
-        <div>
-          <span className="ai-step-label">{t("Optional tool", "可选工具")}</span>
-          <h2>{t("Paper migration, backfill, and recovery", "纸质迁移、历史补录与应急恢复")}</h2>
-          <p>{t("Use this only when a cooperative still has paper records. The standard path remains one-time capture in the field app.", "仅在合作社仍有纸质记录时使用；标准路径仍是在现场 APP 中一次采集。")}</p>
-        </div>
-        <span>{t("Not duplicate entry", "不要求双录")}</span>
-      </section>
-
-      <ol className="ai-flow-rail" aria-label={t("AI-assisted import flow", "AI 辅助导入流程")}>
-        {flowSteps.map((label, index) => {
-          const stepNumber = index + 1;
-          const isComplete = stepNumber < currentFlowStep;
-          const isCurrent = stepNumber === currentFlowStep;
-          return (
-            <li
-              className={`ai-flow-rail__step${isComplete ? " ai-flow-rail__step--complete" : ""}${isCurrent ? " ai-flow-rail__step--current" : ""}`}
-              aria-current={isCurrent ? "step" : undefined}
-              key={label}
+      <div className="ai-ops-layout">
+        <section className="surface ai-finding-list">
+          <div className="ai-finding-list__head">
+            <span>{t("Finding / business record", "发现 / 业务单据")}</span>
+            <span>{t("Module", "业务模块")}</span>
+            <span>{t("Owner / status", "负责人 / 状态")}</span>
+          </div>
+          {visibleFindings.map((item) => (
+            <button
+              type="button"
+              className={`ai-finding-row${item.id === selected.id ? " active" : ""}`}
+              key={item.id}
+              onClick={() => setSelectedId(item.id)}
             >
-              <span className="ai-flow-rail__number">
-                {isComplete ? <CheckCircle size={17} weight="fill" /> : stepNumber}
+              <span className="ai-finding-row__main">
+                <ProductBadge tone={severityTone(item.severity)}>
+                  {item.severity === "Urgent"
+                    ? t("Urgent", "紧急")
+                    : item.severity === "Review"
+                      ? t("Review", "关注")
+                      : t("Notice", "提示")}
+                </ProductBadge>
+                <strong>{item.title}</strong>
+                <small>{item.id} · {item.record} · {item.updatedAt}</small>
               </span>
-              <span>{label}</span>
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="ai-workbench-grid">
-        <section className="surface ai-ledger-panel">
-          <div className="section-heading">
-            <div>
-              <span className="ai-step-label">{t("Optional tool · Assisted digitization", "可选工具 · 辅助数字化")}</span>
-              <h2>{t("Read a paper milk sheet", "读取纸质收奶单")}</h2>
-              <p>{t("Convert an existing paper record into drafts without retyping it or making it official.", "将已有纸质记录直接转为草稿，减少手工重录，但不会直接形成正式数据。")}</p>
-            </div>
-            <FileText size={23} />
-          </div>
-
-          <div className="paper-ledger" aria-label={t("Sample paper milk collection sheet", "纸质收奶单示例")}>
-            <div className="paper-ledger__topline">
-              <span>GITHUNGURI DAIRY</span>
-              <span>16 JUL 2026</span>
-            </div>
-            <div className="paper-ledger__title">{t("Morning collection · North route", "早间收奶 · 北线")}</div>
-            <div className="paper-ledger__agent">{t("Agent: Grace Muthoni", "现场人员：Grace Muthoni")}</div>
-            <div className="paper-ledger__columns">
-              <span>{t("Member", "会员")}</span>
-              <span>{t("Farmer", "奶农")}</span>
-              <span>{t("Litres", "升数")}</span>
-            </div>
-            {extractedRows.map((row) => (
-              <div className="paper-ledger__row" key={row.memberNumber}>
-                <span>{row.memberNumber.replace("MBR-", "")}</span>
-                <span>{row.farmer}</span>
-                <strong className={row.confidence < 90 ? "paper-ledger__unclear" : ""}>
-                  {row.litres}{row.confidence < 90 ? "?" : ""}
-                </strong>
-              </div>
-            ))}
-            <div className="paper-ledger__footer">
-              <span>{t("Collector signature", "收奶员签名")}</span>
-              <strong>G. Muthoni</strong>
-            </div>
-          </div>
-
-          <div className="ai-source-note">
-            <Scan size={18} />
-            <span>{t("Sample source image · handwriting and table structure", "示例源图像 · 手写内容与表格结构")}</span>
-          </div>
+              <span><b>{t(item.module, {
+                "Milk records": "收奶记录",
+                "LOOP onboarding": "LOOP 服务开通",
+                "Farmer payables": "奶农应付款",
+                Reconciliation: "还款对账",
+                Integration: "连接监控",
+              }[item.module])}</b><small>{item.summary}</small></span>
+              <span><b>{item.owner}</b><ProductBadge tone={item.status === "Resolved" ? "confirmed" : item.status === "Acknowledged" ? "sample" : "assumption"}>{item.status === "Open" ? t("Open", "待处理") : item.status === "Acknowledged" ? t("Acknowledged", "已接单") : t("Resolved", "已解决")}</ProductBadge></span>
+            </button>
+          ))}
+          {!visibleFindings.length ? (
+            <div className="ai-finding-empty"><CheckCircle size={28} weight="fill" /><strong>{t("No findings match these filters", "没有符合筛选条件的发现")}</strong></div>
+          ) : null}
         </section>
 
-        <section className="surface ai-extraction-panel" aria-live="polite">
-          <div className="section-heading">
+        <aside className="surface ai-finding-detail">
+          <header>
             <div>
-              <span className="ai-step-label">{t("Optional tool · Human review", "可选工具 · 人工复核")}</span>
-              <h2>{t("Review extracted drafts", "复核提取的草稿")}</h2>
-              <p>{t("Low-confidence values must be confirmed before import.", "低置信度数值必须人工确认后才能导入。")}</p>
+              <span className="section-kicker">{t("FINDING DETAIL", "发现详情")}</span>
+              <h2>{selected.title}</h2>
+              <p>{selected.id} · {selected.record}</p>
             </div>
-            <MagicWand size={23} />
+            <ProductBadge tone={severityTone(selected.severity)}>
+              {selected.severity === "Urgent" ? t("Urgent", "紧急") : t("Review", "关注")}
+            </ProductBadge>
+          </header>
+
+          <div className="ai-finding-explanation">
+            <Sparkle size={19} weight="fill" />
+            <div><small>{t("Why AI raised this", "为什么产生这条提示")}</small><p>{selected.summary}</p></div>
           </div>
 
-          {stage === "ready" ? (
-            <div className="ai-stage-empty">
-              <div className="ai-stage-empty__icon">
-                <Brain size={31} />
-              </div>
-              <strong>{t("Sample sheet is ready", "示例收奶单已就绪")}</strong>
-              <p>{t("Run the concept extraction to identify farmers, litres, and route.", "运行概念提取，识别奶农、升数和路线。")}</p>
-              <Button
-                appearance="primary"
-                icon={<Sparkle size={17} weight="fill" />}
-                onClick={runExtraction}
-              >
-                {t("Run AI extraction", "运行 AI 提取")}
+          <section>
+            <h3><Database size={18} /> {t("Evidence used", "判断依据")}</h3>
+            <ul className="ai-finding-evidence">
+              {selected.evidence.map((item) => <li key={item}><CheckCircle size={16} weight="fill" /><span>{item}</span></li>)}
+            </ul>
+          </section>
+
+          <section>
+            <h3><ClipboardText size={18} /> {t("Recommended next step", "建议下一步")}</h3>
+            <p className="ai-finding-recommendation">{selected.recommendation}</p>
+          </section>
+
+          <dl className="ai-finding-meta">
+            <div><dt>{t("Business module", "业务模块")}</dt><dd>{selected.module}</dd></div>
+            <div><dt>{t("Owner", "负责人")}</dt><dd>{selected.owner}</dd></div>
+            <div><dt>{t("Status", "状态")}</dt><dd>{selected.status}</dd></div>
+          </dl>
+
+          <footer>
+            {selected.status === "Open" ? (
+              <Button appearance="secondary" onClick={() => setStatusOverrides((current) => ({ ...current, [selected.id]: "Acknowledged" }))}>
+                {t("Acknowledge", "接单处理")}
               </Button>
-            </div>
-          ) : null}
-
-          {stage === "processing" ? (
-            <div className="ai-stage-empty" role="status">
-              <Spinner size="medium" />
-              <strong>{t("Reading the collection sheet", "正在读取收奶单")}</strong>
-              <p>{t("Matching member numbers and checking uncertain handwriting.", "正在匹配会员编号并检查不确定的手写内容。")}</p>
-            </div>
-          ) : null}
-
-          {stage === "review" || stage === "imported" ? (
-            <>
-              <div className="ai-extraction-summary">
-                <div>
-                  <strong>3</strong>
-                  <span>{t("rows found", "识别行数")}</span>
-                </div>
-                <div>
-                  <strong>{lowConfidenceConfirmed ? "3" : "2"}</strong>
-                  <span>{t("ready", "已就绪")}</span>
-                </div>
-                <div className="ai-extraction-summary__warning">
-                  <strong>{lowConfidenceConfirmed ? "0" : "1"}</strong>
-                  <span>{t("needs review", "待复核")}</span>
-                </div>
-              </div>
-
-              <div className="ai-extracted-table" role="table" aria-label={t("AI extracted milk records", "AI 提取的收奶记录")}>
-                <div className="ai-extracted-table__header" role="row">
-                  <span role="columnheader">{t("Farmer", "奶农")}</span>
-                  <span role="columnheader">{t("Litres", "升数")}</span>
-                  <span role="columnheader">{t("Confidence", "置信度")}</span>
-                </div>
-                {extractedRows.map((row) => {
-                  const needsReview = row.confidence < 90 && !lowConfidenceConfirmed;
-                  return (
-                    <div
-                      className={`ai-extracted-table__row${needsReview ? " ai-extracted-table__row--review" : ""}`}
-                      role="row"
-                      key={row.memberNumber}
-                    >
-                      <span role="cell">
-                        <strong>{row.farmer}</strong>
-                        <small>{row.memberNumber}</small>
-                      </span>
-                      <strong role="cell">{row.litres} L</strong>
-                      <span role="cell">
-                        {needsReview ? (
-                          <Button
-                            appearance="subtle"
-                            size="small"
-                            icon={<WarningCircle size={15} />}
-                            onClick={() => setLowConfidenceConfirmed(true)}
-                          >
-                            {t(`Confirm ${row.litres} L`, `确认 ${row.litres} 升`)}
-                          </Button>
-                        ) : (
-                          <span className="ai-confidence">
-                            <CheckCircle size={15} weight="fill" />
-                            {row.confidence}%
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {stage === "review" ? (
-                <div className="ai-extraction-actions">
-                  <Button
-                    appearance="primary"
-                    icon={<CheckCircle size={17} />}
-                    disabled={!lowConfidenceConfirmed}
-                    onClick={importDrafts}
-                  >
-                    {t("Approve and import 3 drafts", "批准并导入 3 条草稿")}
-                  </Button>
-                  <span>{t("Approval stays disabled until the uncertain value is checked.", "在不确定数值被确认前，批准按钮保持禁用。")}</span>
-                </div>
-              ) : (
-                <div className="ai-import-success" role="status">
-                  <span className="ai-import-success__icon">
-                    <CheckCircle size={22} weight="fill" />
-                  </span>
-                  <div>
-                    <span className="ai-import-success__eyebrow">{t("Batch imported", "批次已导入")}</span>
-                    <h3>{t("3 drafts are now waiting for cooperative verification", "3 条草稿已进入合作社复核队列")}</h3>
-                    <p>{t("No payable or LOOP offer has been created. Office confirmation is still required.", "尚未形成应付款或 LOOP 垫款方案，仍需办公室确认。")}</p>
-                  </div>
-                  <div className="ai-import-success__metrics" aria-label={t("Import result", "导入结果")}>
-                    <span>
-                      <small>{t("Review queue", "复核队列")}</small>
-                      <strong>{queueBeforeImport ?? brief.pending.length - importedBatch.length} → {brief.pending.length}</strong>
-                    </span>
-                    <span>
-                      <small>{t("Source batch", "来源批次")}</small>
-                      <strong>{AI_BATCH_ID}</strong>
-                    </span>
-                    <span>
-                      <small>{t("Finance status", "融资状态")}</small>
-                      <strong>{t("Draft only", "仅为草稿")}</strong>
-                    </span>
-                  </div>
-                  <Button
-                    appearance="primary"
-                    icon={<ArrowRight size={17} />}
-                    iconPosition="after"
-                    onClick={reviewImportedDrafts}
-                  >
-                    {t("Review the 3 new records", "查看刚导入的 3 条记录")}
-                  </Button>
-                </div>
-              )}
-            </>
-          ) : null}
-        </section>
+            ) : null}
+            <Button appearance="primary" icon={<ArrowRight size={17} />} iconPosition="after" onClick={() => navigate(selected.route)}>
+              {t("Open business record", "打开业务单据")}
+            </Button>
+          </footer>
+          <div className="ai-human-boundary">
+            <ShieldCheck size={17} />
+            <span>{t("AI does not approve receipts, change payables or make LOOP credit decisions.", "AI 不审批入库、不修改应付款，也不代替 LOOP 作出信用决策。")}</span>
+          </div>
+        </aside>
       </div>
-
-      <section className="surface ai-brief-panel">
-        <div className="ai-brief-header">
-          <div>
-            <span className="ai-step-label">{t("AI operations copilot", "AI 运营助手")}</span>
-            <h2>{t("What needs attention this morning", "今早需要关注什么")}</h2>
-            <p>{t("Prioritized from the current sample state, with evidence shown.", "根据当前示例状态排定优先级，并展示依据。")}</p>
-          </div>
-          <span className="ai-brief-header__time">
-            <Sparkle size={15} weight="fill" /> {stage === "imported"
-              ? t("Updated after AI batch import", "AI 批次导入后已更新")
-              : t("Generated from all live demo data", "根据全部实时演示数据生成")}
-          </span>
-        </div>
-
-        <div className={`ai-brief-scope${stage === "imported" ? " ai-brief-scope--updated" : ""}`}>
-          <Brain size={19} />
-          <div>
-            <strong>{stage === "imported" ? t("The review queue changed because of this batch", "本批次已更新复核队列") : t("This brief reads the whole cooperative state", "本简报读取合作社整体状态")}</strong>
-            <p>
-              {stage === "imported"
-                ? t("The imported paper sheet added 3 drafts. KYC and quantity signals below still come from the cooperative's wider demo data.", "这张纸质单据新增了 3 条草稿；下方 KYC 与数量差异信号仍来自合作社的整体演示数据。")
-                : t("KYC and quantity signals come from the current cooperative dataset, independently of the optional paper tool below.", "KYC 与数量差异信号来自当前合作社数据，不依赖下方的可选纸质导入工具。")}
-            </p>
-          </div>
-        </div>
-
-        <div className="ai-brief-layout">
-          <div className="ai-insight-list">
-            <article className="ai-insight ai-insight--urgent">
-              <span className="ai-insight__rank">01</span>
-              <div className="ai-insight__icon">
-                <WarningCircle size={20} weight="fill" />
-              </div>
-              <div>
-                <span className="ai-insight__eyebrow">{t("Verify before financing", "融资前先复核")}</span>
-                <h3>{t(`${brief.pending.length} collection records still need office review`, `仍有 ${brief.pending.length} 条收奶记录等待办公室复核`)}</h3>
-                <span className="ai-insight__source">
-                  {stage === "imported"
-                    ? t(`Live queue · +${importedBatch.length} from ${AI_BATCH_ID}`, `实时队列 · ${AI_BATCH_ID} 新增 ${importedBatch.length} 条`)
-                    : t("Source · live verification queue", "来源 · 实时复核队列")}
-                </span>
-                <p>
-                  {t("These field quantities cannot create finance-ready payables until the cooperative confirms quantity and quality.", "在合作社确认数量和质量前，这些现场数量不能形成可融资应付款。")}
-                </p>
-              </div>
-              <Button appearance="subtle" onClick={() => navigate("/coop/verification")}>
-                {t("Review queue", "复核队列")}
-              </Button>
-            </article>
-
-            <article className="ai-insight">
-              <span className="ai-insight__rank">02</span>
-              <div className="ai-insight__icon">
-                <ShieldCheck size={20} weight="fill" />
-              </div>
-              <div>
-                <span className="ai-insight__eyebrow">{t("Eligibility blocker", "资格阻塞")}</span>
-                <h3>{t(`${brief.pendingKyc.length} farmer profile has pending KYC`, `${brief.pendingKyc.length} 个奶农档案的 KYC 待完成`)}</h3>
-                <span className="ai-insight__source">{t("Source · farmer profile data", "来源 · 奶农档案数据")}</span>
-                <p>
-                  {t("Amina Njeri has recorded milk value but cannot receive a LOOP offer until onboarding is completed.", "Amina Njeri 已有交奶价值记录，但在完成准入前无法获得 LOOP 垫款方案。")}
-                </p>
-              </div>
-              <Button appearance="subtle" onClick={() => navigate("/coop/payables")}>
-                {t("View farmer", "查看奶农")}
-              </Button>
-            </article>
-
-            <article className="ai-insight">
-              <span className="ai-insight__rank">03</span>
-              <div className="ai-insight__icon">
-                <Lightbulb size={20} weight="fill" />
-              </div>
-              <div>
-                <span className="ai-insight__eyebrow">{t("Quantity pattern", "数量模式")}</span>
-                <h3>{t(`${brief.adjustedLitres} L adjusted across confirmed records`, `确认记录中累计调整 ${brief.adjustedLitres} 升`)}</h3>
-                <span className="ai-insight__source">{t(`Source · ${brief.confirmed.length} confirmed records`, `来源 · ${brief.confirmed.length} 条确认记录`)}</span>
-                <p>
-                  {t("Preserve adjustment reasons and monitor whether the variance repeats by agent or route before treating it as an operational risk.", "保留调整原因，并观察差异是否按现场人员或路线重复出现，再判断是否属于运营风险。")}
-                </p>
-              </div>
-              <span className="ai-insight__evidence">
-                {t(`${brief.confirmed.length} confirmed records`, `${brief.confirmed.length} 条确认记录`)}
-              </span>
-            </article>
-          </div>
-
-          <aside className="ai-evidence-panel">
-            <div className="ai-evidence-panel__icon">
-              <Brain size={22} />
-            </div>
-            <span className="ai-step-label">{t("Evidence used", "使用的证据")}</span>
-            <h3>{t("Every suggestion points back to operational data", "每条建议都可追溯到运营数据")}</h3>
-            <dl>
-              <div>
-                <dt>{t("Milk records", "收奶记录")}</dt>
-                <dd>{state.collections.length}</dd>
-              </div>
-              <div>
-                <dt>{t("AI batch drafts", "AI 批次草稿")}</dt>
-                <dd>{stage === "imported" ? importedBatch.length : "—"}</dd>
-              </div>
-              <div>
-                <dt>{t("Farmer profiles", "奶农档案")}</dt>
-                <dd>{state.farmers.length}</dd>
-              </div>
-              <div>
-                <dt>{t("Active check-off exposure", "在途代扣敞口")}</dt>
-                <dd>{formatKes(brief.outstanding)}</dd>
-              </div>
-            </dl>
-            <p>
-              {t("AI flags patterns and explains why. Cooperative staff own confirmation; LOOP owns credit decisions.", "AI 标记模式并解释原因；合作社人员负责确认，LOOP 负责信用决策。")}
-            </p>
-          </aside>
-        </div>
-      </section>
     </div>
   );
 }

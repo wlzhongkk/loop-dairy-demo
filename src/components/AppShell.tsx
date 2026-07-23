@@ -5,12 +5,10 @@ import {
   BookOpenText,
   CaretDown,
   ChartDonut,
-  CheckSquare,
   ClipboardText,
   DeviceMobile,
   Drop,
   House,
-  ListChecks,
   Phone,
   Receipt,
   Sparkle,
@@ -25,12 +23,10 @@ import { useLanguage } from "../i18n/LanguageContext";
 const navItems = [
   { to: "/", en: "Overview", zh: "运营总览", icon: House },
   { to: "/collections", en: "Field collection", zh: "现场收奶", icon: DeviceMobile },
-  { to: "/verification", en: "Verification", zh: "交奶复核", icon: CheckSquare },
   { to: "/payables", en: "Farmer payables", zh: "奶农应付款", icon: Receipt },
   { to: "/ussd", en: "Farmer USSD", zh: "奶农 USSD", icon: Phone },
   { to: "/advances", en: "Advances", zh: "垫款记录", icon: Bank },
   { to: "/loop-integration", en: "LOOP integration", zh: "LOOP 集成", icon: ArrowsLeftRight },
-  { to: "/settlement", en: "Settlement", zh: "结算清分", icon: ListChecks },
   { to: "/ai-workbench", en: "AI operations", zh: "AI 运营助手", icon: Sparkle },
 ];
 
@@ -38,12 +34,10 @@ const titleMap: Record<string, { en: string; zh: string }> = {
   "/": { en: "Operations overview", zh: "运营总览" },
   "/ai-workbench": { en: "AI operations copilot", zh: "AI 运营助手" },
   "/collections": { en: "Field collection app", zh: "现场收奶应用" },
-  "/verification": { en: "Delivery verification", zh: "交奶复核" },
   "/payables": { en: "Farmer payables", zh: "奶农应付款" },
   "/ussd": { en: "Farmer USSD", zh: "奶农 USSD" },
   "/advances": { en: "Farmer advances", zh: "奶农垫款" },
   "/loop-integration": { en: "LOOP integration", zh: "LOOP 集成" },
-  "/settlement": { en: "Settlement and check-off", zh: "结算与代扣" },
   "/guide": { en: "Demo guide", zh: "演示指南" },
 };
 
