@@ -6,14 +6,14 @@ import {
   Buildings,
   CaretDown,
   ChartBar,
-  CheckCircle,
   ClipboardText,
-  Coins,
+  Database,
   DeviceMobile,
   Drop,
+  Factory,
   Gauge,
   House,
-  ListChecks,
+  IdentificationCard,
   Phone,
   Receipt,
   Path,
@@ -41,25 +41,24 @@ interface NavItem {
 const cooperativeNav: NavItem[] = [
   { to: "/coop", en: "Operations", zh: "运营总览", icon: House },
   { to: "/coop/farmers", en: "Members", zh: "奶农会员", icon: Users },
-  { to: "/coop/readiness", en: "Credit readiness", zh: "信用准备度", icon: Gauge },
-  { to: "/coop/routes", en: "Routes", zh: "收奶路线", icon: Path },
-  { to: "/coop/collections", en: "Milk ledger", zh: "收奶台账", icon: ClipboardText },
-  { to: "/coop/verification", en: "Verification", zh: "交奶复核", icon: CheckCircle },
+  { to: "/coop/onboarding", en: "LOOP onboarding", zh: "LOOP 服务开通", icon: IdentificationCard },
+  { to: "/coop/routes", en: "Collection runs", zh: "收奶任务", icon: Path },
+  { to: "/coop/intake", en: "Milk intake", zh: "收奶入站", icon: Drop },
+  { to: "/coop/collections", en: "Milk records", zh: "收奶记录", icon: ClipboardText },
+  { to: "/coop/inventory-dispatch", en: "Inventory & dispatch", zh: "库存与发运", icon: Database },
   { to: "/coop/payables", en: "Farmer payables", zh: "奶农应付款", icon: Receipt },
-  { to: "/coop/advances", en: "Farmer advances", zh: "奶农垫款", icon: Bank },
-  { to: "/coop/facility", en: "Purchase facility", zh: "采购融资", icon: Coins },
-  { to: "/coop/settlement", en: "Settlement", zh: "结算清分", icon: ListChecks },
-  { to: "/coop/reconciliation", en: "Reconciliation", zh: "融资对账", icon: ArrowsLeftRight },
-  { to: "/coop/ai", en: "AI operations", zh: "AI 运营助手", icon: Sparkle },
+  { to: "/coop/receivables", en: "Buyer receivables", zh: "乳企应收", icon: Factory },
+  { to: "/coop/advances", en: "Finance activity", zh: "金融活动", icon: Bank },
+  { to: "/coop/reconciliation", en: "Repayment reconciliation", zh: "还款对账", icon: ArrowsLeftRight },
+  { to: "/coop/integration", en: "LOOP connection", zh: "LOOP 连接监控", icon: Gauge },
+    { to: "/coop/ai", en: "Smart exception center", zh: "智能异常中心", icon: Sparkle },
 ];
 
 const loopNav: NavItem[] = [
   { to: "/loop", en: "Portfolio", zh: "合作组合", icon: House },
   { to: "/loop/partners", en: "Cooperatives", zh: "合作社", icon: Buildings },
   { to: "/loop/readiness", en: "Data readiness", zh: "数据准备度", icon: Gauge },
-  { to: "/loop/finance", en: "Finance products", zh: "金融产品", icon: Bank },
-  { to: "/loop/recovery", en: "Recovery", zh: "回款管理", icon: Coins },
-  { to: "/loop/integration", en: "Integration health", zh: "集成健康度", icon: ArrowsLeftRight },
+  { to: "/loop/recovery", en: "Recovery", zh: "回款管理", icon: Bank },
   { to: "/flows", en: "Three-flow map", zh: "三流总图", icon: ChartBar },
 ];
 
@@ -69,6 +68,7 @@ export function ProductShell({ variant }: { variant: ShellVariant }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isLoop = variant === "loop";
+  const isIntegrationOps = location.pathname === "/coop/integration";
   const navItems = isLoop ? loopNav : cooperativeNav;
 
   useEffect(() => {
@@ -123,12 +123,28 @@ export function ProductShell({ variant }: { variant: ShellVariant }) {
       <div className="product-workspace">
         <header className="product-topbar">
           <div className="product-topbar__title">
-            <strong>{isLoop ? t("Dairy partner operations", "奶业合作运营") : "Githunguri Dairy Cooperative"}</strong>
-            <span>{isLoop ? t("Operational visibility outside LOOP core lending", "LOOP 核心信贷之外的运营可视化") : t("Kiambu North · July settlement cycle", "北基安布 · 7 月结算周期")}</span>
+            <strong>{isIntegrationOps?t("KiliMax Integration Operations","KiliMax 集成运维"):isLoop ? t("Dairy partner operations", "奶业合作运营") : "Githunguri Dairy Cooperative"}</strong>
+            <span>{isIntegrationOps?t("LOOP API and webhook monitoring","LOOP API 与 Webhook 监控"):isLoop ? t("Operational visibility outside LOOP core lending", "LOOP 核心信贷之外的运营可视化") : t("Kiambu North · July settlement cycle", "北基安布 · 7 月结算周期")}</span>
           </div>
           <div className="product-topbar__actions">
             <Button appearance="subtle" icon={<Translate size={18} />} onClick={() => setLanguage(language === "en" ? "zh" : "en")}>
               {language === "en" ? "中文" : "EN"}
+            </Button>
+            <Button
+              className="demo-home-shortcut"
+              appearance="secondary"
+              icon={<House size={18} />}
+              onClick={() => navigate("/")}
+            >
+              {t("Demo home", "Demo 首页")}
+            </Button>
+            <Button
+              className="flow-map-shortcut"
+              appearance="secondary"
+              icon={<ChartBar size={18} />}
+              onClick={() => navigate("/flows")}
+            >
+              {t("Solution flows", "方案流程图")}
             </Button>
             <Menu>
               <MenuTrigger disableButtonEnhancement>
@@ -138,15 +154,14 @@ export function ProductShell({ variant }: { variant: ShellVariant }) {
                 <MenuList>
                   <MenuItem icon={<Buildings size={18} />} onClick={() => navigate("/coop")}>{t("Cooperative Web", "合作社 Web")}</MenuItem>
                   <MenuItem icon={<DeviceMobile size={18} />} onClick={() => navigate("/field")}>{t("Field Agent App", "现场人员 APP")}</MenuItem>
-                  <MenuItem icon={<Phone size={18} />} onClick={() => navigate("/farmer/ussd")}>{t("Farmer USSD", "奶农 USSD")}</MenuItem>
-                  <MenuItem icon={<DeviceMobile size={18} />} onClick={() => navigate("/farmer/app")}>{t("Farmer App", "奶农 APP")}</MenuItem>
-                  <MenuItem icon={<Bank size={18} />} onClick={() => navigate("/loop")}>{t("LOOP partner view", "LOOP 合作方视图")}</MenuItem>
+                  <MenuItem icon={<Phone size={18} />} onClick={() => navigate("/farmer/ussd")}>{t("Cooperative Farmer USSD", "合作社奶农 USSD")}</MenuItem>
+                  <MenuItem icon={<DeviceMobile size={18} />} onClick={() => navigate("/farmer/app")}>{t("Optional Cooperative Farmer App", "可选合作社奶农 APP")}</MenuItem>
                 </MenuList>
               </MenuPopover>
             </Menu>
             <div className="workspace-user">
-              <span>{isLoop ? "DM" : "FW"}</span>
-              <div><strong>{isLoop ? "David Mwangi" : "Faith Wambui"}</strong><small>{isLoop ? t("Partner operations", "合作运营") : t("Cooperative manager", "合作社经理")}</small></div>
+              <span>{isIntegrationOps?"KM":isLoop ? "DM" : "FW"}</span>
+              <div><strong>{isIntegrationOps?"Kevin Mutua":isLoop ? "David Mwangi" : "Faith Wambui"}</strong><small>{isIntegrationOps?t("Integration operations","集成运维"):isLoop ? t("Partner operations", "合作运营") : t("Cooperative manager", "合作社经理")}</small></div>
             </div>
           </div>
         </header>
@@ -169,12 +184,28 @@ export function ExperienceShell() {
         </button>
         <nav>
           <NavLink to="/field" className={({ isActive }) => isActive ? "active" : ""}>{t("Field App", "现场 APP")}</NavLink>
-          <NavLink to="/farmer/ussd" className={({ isActive }) => isActive ? "active" : ""}>{t("Farmer USSD", "奶农 USSD")}</NavLink>
-          <NavLink to="/farmer/app" className={({ isActive }) => isActive ? "active" : ""}>{t("Farmer App", "奶农 APP")}</NavLink>
+          <NavLink to="/farmer/ussd" className={({ isActive }) => isActive ? "active" : ""}>{t("Co-op USSD", "合作社 USSD")}</NavLink>
+          <NavLink to="/farmer/app" className={({ isActive }) => isActive ? "active" : ""}>{t("Optional Co-op App", "可选合作社 APP")}</NavLink>
         </nav>
         <div className="experience-topbar__actions">
           <ProductBadge tone={location.pathname === "/farmer/app" ? "proposed" : "confirmed"}>{location.pathname === "/farmer/app" ? t("Optional channel", "可选渠道") : t("MVP channel", "MVP 渠道")}</ProductBadge>
           <Button appearance="subtle" onClick={() => setLanguage(language === "en" ? "zh" : "en")}>{language === "en" ? "中文" : "EN"}</Button>
+          <Button
+            className="demo-home-shortcut"
+            appearance="secondary"
+            icon={<House size={18} />}
+            onClick={() => navigate("/")}
+          >
+            {t("Demo home", "Demo 首页")}
+          </Button>
+          <Button
+            className="flow-map-shortcut"
+            appearance="secondary"
+            icon={<ChartBar size={18} />}
+            onClick={() => navigate("/flows")}
+          >
+            {t("Solution flows", "方案流程图")}
+          </Button>
           <Button appearance="secondary" onClick={() => navigate("/coop")}>{t("Cooperative Web", "合作社 Web")}</Button>
         </div>
       </header>

@@ -37,7 +37,7 @@ const walkthrough = [
     description:
       "Review quantity, quality, price, and preserve the reason for any adjustment.",
     descriptionZh: "复核数量、质量和价格，并保留所有调整原因。",
-    path: "/verification",
+    path: "/coop/collections/review?status=pending",
     action: "Open verification",
     actionZh: "打开复核",
     script:
@@ -92,33 +92,33 @@ const walkthrough = [
     icon: Bank,
   },
   {
-    title: "Run settlement check-off",
-    titleZh: "执行结算代扣",
+    title: "Review the settlement batch",
+    titleZh: "审核结算批次",
     description:
-      "Reconcile the principal, pay the farmer balance, and close the demo cycle.",
-    descriptionZh: "核对本金、支付奶农余额，并关闭演示周期。",
-    path: "/settlement",
-    action: "Open settlement",
-    actionZh: "打开结算",
+      "Review the automatically generated allocation before controlled payment.",
+    descriptionZh: "审核系统自动生成的资金分配方案，再交由受控支付服务执行。",
+    path: "/coop/payables?view=batches",
+    action: "Open settlement batch",
+    actionZh: "打开结算批次",
     script:
-      "At the normal milk settlement, the buyer pays the cooperative. The cooperative checks off the KES 3,000 advance amount and remits it to LOOP, then pays the farmer the remaining milk balance. The system reconciles the cooperative deduction with the LOOP loan record and closes the cycle. This page brings the business flow, money flow, and data flow together.",
+      "At the normal milk settlement, the system automatically assembles farmer payables, LOOP check-offs and residual farmer payouts into one batch. An authorised cooperative user approves the allocation, but does not re-enter deductions or move money manually. The controlled payment service repays LOOP first, releases farmer balances and returns payment results for automatic reconciliation.",
     scriptZh:
-      "到了正常奶款结算时，乳企先向合作社支付奶款。合作社从奶农应付款中代扣 3,000 的垫款金额并转给 LOOP，再把剩余奶款支付给奶农。系统会把合作社扣款和 LOOP 贷款记录进行对账，并关闭本次业务周期。这一页把业务流、资金流和数据流真正闭合起来。",
+      "到了正常奶款结算时，系统会把奶农应付款、LOOP 代扣和奶农剩余付款自动汇总成一个结算批次。合作社有权限的人员只审核资金分配方案，不需要重新录入扣款，也不手工划钱。受控支付服务会先偿还 LOOP，再支付奶农余额，并将支付结果回传进行自动对账。",
     icon: ListChecks,
   },
   {
-    title: "Show the AI operations copilot",
-    titleZh: "展示 AI 运营助手",
+    title: "Show the smart exception center",
+    titleZh: "展示智能异常中心",
     description:
-      "Turn cooperative data into explainable priorities, then show paper import as an optional tool.",
-    descriptionZh: "把合作社数据转化为可解释的行动优先级，再将纸质导入作为可选工具展示。",
-    path: "/ai-workbench",
-    action: "Open AI copilot",
-    actionZh: "打开 AI 运营助手",
+      "Turn cooperative data into explainable priorities and open the exact business record.",
+    descriptionZh: "把合作社数据转化为可解释的行动优先级，并跳转到对应业务单据。",
+    path: "/coop/ai",
+    action: "Open exception center",
+    actionZh: "打开智能异常中心",
     script:
-      "This page shows how AI can help a cooperative manager decide what needs attention first. It reads the current operating state and highlights three explainable signals: deliveries that still need verification before financing, a farmer blocked by pending KYC, and quantity adjustments that may need monitoring by route or agent. Every recommendation shows its source evidence and links back to the normal workflow. AI does not confirm deliveries or make LOOP credit decisions. Paper recognition remains an optional lower-page tool for migration, historical backfill, or recovery when a cooperative still has paper records; teams already using the field app do not enter the same delivery twice.",
+      "The operations overview shows the three most important findings for today. The smart exception center provides the complete queue, filters, ownership, evidence and links back to the exact business record. AI prioritizes and explains; it does not confirm deliveries, change payables or make LOOP credit decisions. Paper recognition is available separately from Milk Records as an optional import tool.",
     scriptZh:
-      "这一页展示 AI 如何帮助合作社经理判断今天应该先处理什么。系统读取当前运营状态，给出三类可解释信号：融资前仍需复核的交奶记录、因为 KYC 未完成而被阻塞的奶农，以及需要按路线或现场人员继续观察的数量调整。每条建议都会展示数据依据，并能跳回正常业务流程。AI 不会确认交奶，也不会替 LOOP 作出信用决策。页面下方的纸质识别只是迁移、历史补录和应急恢复工具；已经使用现场 APP 的团队不需要对同一笔交奶重复录入。",
+      "运营概览会先展示今天最重要的三条发现；智能异常中心则提供完整队列、筛选、负责人、判断依据和业务单据跳转。AI 只负责排序与解释，不会确认交奶、修改应付款或替 LOOP 作出信用决策。纸质识别已经独立放在“收奶记录”的可选导入工具中。",
     icon: Sparkle,
   },
 ];

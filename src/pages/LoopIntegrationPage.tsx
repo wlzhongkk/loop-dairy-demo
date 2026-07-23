@@ -46,10 +46,10 @@ export function LoopIntegrationPage() {
             appearance="primary"
             icon={<ArrowRight size={17} />}
             iconPosition="after"
-            onClick={() => navigate("/settlement")}
+            onClick={() => navigate("/coop/payables?view=batches")}
             disabled={!latestAdvance}
           >
-            {t("Prepare settlement", "准备结算")}
+            {t("Review settlement batch", "查看结算批次")}
           </Button>
         }
       />
