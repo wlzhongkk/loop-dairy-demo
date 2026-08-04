@@ -9,9 +9,31 @@ This script follows the current demo pages, labels, actions and sample records. 
 1. Open the public demo. It starts in English; switch to Chinese only for an internal review.
 2. From the home page, click **Open cooperative system**, then click **Reset sample data** at the bottom of the cooperative sidebar.
 3. Use the same sample chain throughout: Githunguri Dairy Cooperative, Mary Wanjiku, COL-2471, PAY-1042-JUL26, KES 10,000 and ADV-5297.
-4. Recommended order: Cooperative Operations → Field Agent App → Milk Intake → Verification → Purchase Receipt and Farmer Payables → Farmer USSD → LOOP Connection → Settlement Batch → Repayment Reconciliation → Smart Exception Center.
+4. Recommended order: Three-flow map → Business flow → Information flow → Money flow → Cooperative Operations → Field Agent App → Milk Intake → Verification → Purchase Receipt and Farmer Payables → Farmer USSD → LOOP Connection → Settlement Batch → Repayment Reconciliation → Smart Exception Center.
 
-## 0. Home page: explain the product suite
+## 0. Three-flow map: establish the whole solution first
+
+**Click:** Home → **Start with solution flows** → **Business flow**.
+
+> We will not start with an isolated page. We will start with the three-flow map. The business flow follows the physical milk and the changes in responsibility; the information flow shows who records each step, which system confirms it, and what data crosses into LOOP; and the money flow shows LOOP disbursement, cooperative settlement, check-off and repayment.
+
+> These are not three unrelated processes. They are three views of the same transaction. The system nodes on the map open the corresponding product pages, so this map becomes the navigation spine for the rest of the demo.
+
+**Click:** **Business flow**.
+
+> The business flow starts with physical milk and responsibility. The farmer hands over fresh milk, the field team records it under a cooperative-published run and brings it back, and the cooperative completes arrival, reweighing, quality inspection and purchase receipt posting. Accepted milk enters an inventory lot and is dispatched to the processor. The important point is not only the quantity; it is who receives, who confirms and who handles a variance at each stage.
+
+**Click:** the Business flow system nodes for **Field App**, **Milk intake**, **Verification** and **Inventory lot** as needed, then return to the map and select **Information flow**.
+
+> The information flow shows how the same business is recorded and exchanged. KiliMax owns the farmer relationship, collection records, reweighing, quality, purchase receipts, inventory and payables. LOOP owns onboarding and KYC, eligibility, offers, the loan account and repayment status. KiliMax sends verified operating data to LOOP, and LOOP returns the financial results so the cooperative can link them back to the payable and settlement.
+
+**Click:** **Money flow**.
+
+> The money flow shows the final control relationship: LOOP provides the farmer advance, the processor settles with the cooperative, the cooperative uses the approved settlement allocation to reserve the LOOP check-off and pay the farmer residual, and the repayment result is matched back to LOOP. The exact account, payment rail and API contract remain subject to LOOP’s formal rules; this view shows what the product must close.
+
+> Now we will leave the map and open the real operating surfaces, starting with the cooperative’s daily work.
+
+## 1. Home page: explain the product suite
 
 **Click:** Home → **Open cooperative system**.
 
@@ -19,7 +41,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > In the product boundary shown here, KiliMax owns cooperative operations, field evidence, farmer channels, business references and reconciliation visibility. LOOP owns KYC, finance eligibility, offers, the lending ledger, disbursement and repayment truth.
 
-## 1. Cooperative Operations: see what needs attention today
+## 2. Cooperative Operations: see what needs attention today
 
 **Current page:** **Morning milk operations**.
 
@@ -31,7 +53,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 **Click:** **Collection runs** in the sidebar or **Open register**.
 
-## 2. Collection runs: the cooperative publishes work first
+## 3. Collection runs: the cooperative publishes work first
 
 **Current page:** **Daily collection runs and route setup**.
 
@@ -41,7 +63,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 **Optional click:** Open **Route setup**, show the route master data, then return to **Today’s collection runs**.
 
-## 3. Field Agent App: accept the task, then capture each farmer
+## 4. Field Agent App: accept the task, then capture each farmer
 
 **Click:** Home → **Field Agent App**, or the top-right **Switch product** menu → **Field Agent App**.
 
@@ -55,7 +77,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > The same person may collect and transport. If another person takes over, both people can confirm the handover within the same run.
 
-## 4. Milk Intake: reconcile the run and release its records
+## 5. Milk Intake: reconcile the run and release its records
 
 **Click:** Cooperative sidebar → **Milk intake**.
 
@@ -65,7 +87,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 **Click:** **Confirm cooperative arrival**, then **Release records to verification** or **Open verification queue**.
 
-## 5. Verification: reweigh, quality inspection and purchase receipt posting
+## 6. Verification: reweigh, quality inspection and purchase receipt posting
 
 **Current page:** **Milk records** or **Verification**.
 
@@ -79,7 +101,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 **Click:** **Complete reweigh** → **Accept and continue** → **Post purchase receipt**.
 
-## 6. Farmer Payables: the payable comes from posted receipts
+## 7. Farmer Payables: the payable comes from posted receipts
 
 **Click:** Cooperative sidebar → **Farmer payables**.
 
@@ -89,7 +111,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > KES 10,000 is what the cooperative owes the farmer. It is not yet a loan. A LOOP advance appears only after the operational data is ready, the farmer has completed the required authorization and KYC path, and the farmer actively applies.
 
-## 7. Farmer USSD: consent, offer and farmer opt-in
+## 8. Farmer USSD: consent, offer and farmer opt-in
 
 **Optional first-time activation:** Click **LOOP onboarding** and open the USSD activation flow, or open the optional farmer app onboarding flow.
 
@@ -105,7 +127,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > The demo then shows a successful request and the ADV-5297 advance record. The actual fee, payment channel, terms and API behavior remain subject to LOOP’s formal product rules.
 
-## 8. LOOP Connection: inspect the callback without rebuilding the lending ledger
+## 9. LOOP Connection: inspect the callback without rebuilding the lending ledger
 
 **Click:** **Inspect LOOP callback** after the request, or open **LOOP connection** from the cooperative sidebar.
 
@@ -115,7 +137,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > The AOC meaning, endpoint direction, field names, status values, idempotency and retry behavior are illustrative in this demo. The formal LOOP API documentation remains the contract.
 
-## 9. Finance Activity: follow one case from offer to repayment
+## 10. Finance Activity: follow one case from offer to repayment
 
 **Click:** Cooperative sidebar → **Finance activity**.
 
@@ -123,7 +145,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > The selected case shows one linked lifecycle: eligibility, LOOP offer, farmer application, disbursement callback, and finally check-off and repayment. LOOP remains the source of truth for the financial status and loan balance.
 
-## 10. Settlement batch: the system assembles the allocation automatically
+## 11. Settlement batch: the system assembles the allocation automatically
 
 **Click:** **Review settlement batch** from Finance activity, or **Review in settlement batch** from Farmer payables.
 
@@ -131,7 +153,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > An authorised cooperative user reviews whether the allocation is balanced. For Mary Wanjiku, KES 10,000 is split into a KES 3,000 LOOP check-off and a KES 7,000 farmer payout. Click **Approve allocation** to show the approval boundary. The demo represents the approved controlled payment service as the component that executes the money movement and returns the result; it does not claim that the browser itself moves real funds.
 
-## 11. Repayment Reconciliation: automatic matching, exceptions only
+## 12. Repayment Reconciliation: automatic matching, exceptions only
 
 **Click:** **Open reconciliation** from the settlement batch.
 
@@ -139,7 +161,7 @@ This script follows the current demo pages, labels, actions and sample records. 
 
 > The cooperative can see the expected repayment, the bank amount, the LOOP result and whether the finance cycle is closed. In the demo, an exception remains open and AI may suggest what to compare, but AI does not write off the difference.
 
-## 12. Smart Exception Center: AI prioritizes and explains
+## 13. Smart Exception Center: AI prioritizes and explains
 
 **Click:** Cooperative sidebar → **Smart exception center**.
 
