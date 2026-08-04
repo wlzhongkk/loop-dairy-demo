@@ -71,9 +71,9 @@ const walkthrough = [
     action: "Open USSD",
     actionZh: "打开 USSD",
     script:
-      "The farmer now decides whether to take an advance. USSD works on a basic phone and does not require mobile internet. The farmer can wait for the normal settlement and pay no LOOP fee, or actively opt in and choose an amount within the available limit. In this demo, a KES 3,000 gross advance has a 5 percent facility fee of KES 150 withheld before disbursement, so the farmer receives KES 2,850. This calculation is a demo assumption and remains configurable pending LOOP's written product rules.",
+      "The farmer now decides whether to take an advance. USSD works on a basic phone and does not require mobile internet. The farmer can wait for the normal settlement and pay no LOOP fee, or actively opt in and choose an amount within the available limit. In this demo, a KES 3,000 gross advance has a 5 percent facility fee of KES 150 withheld before disbursement, leaving KES 2,850 before any transaction charge. The transaction charge is still shown as to be confirmed. This calculation is a demo assumption and remains configurable pending LOOP's written product rules.",
     scriptZh:
-      "接下来由奶农自己决定要不要提前拿钱。USSD 可以在普通功能机上使用，不需要移动互联网。奶农可以继续等待正常结算，这样不承担 LOOP 费用；也可以主动申请，并在可用额度内选择金额。当前演示中，如果申请的垫款名义金额是 3,000 肯尼亚先令，5% 服务费为 150，放款前先扣除，因此奶农实际收到 2,850。这个计算方式属于演示假设，最终仍以 LOOP 的书面产品规则为准。",
+      "接下来由奶农自己决定要不要提前拿钱。USSD 可以在普通功能机上使用，不需要移动互联网。奶农可以继续等待正常结算，这样不承担 LOOP 费用；也可以主动申请，并在可用额度内选择金额。当前演示中，如果申请的垫款名义金额是 3,000 肯尼亚先令，5% 服务费为 150，放款前扣除后剩余 2,850；这个金额还没有扣除待 LOOP 确认的交易手续费。这个计算方式属于演示假设，最终仍以 LOOP 的书面产品规则为准。",
     icon: Phone,
   },
   {
