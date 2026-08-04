@@ -7,7 +7,6 @@ import {
   DownloadSimple,
   Info,
   ListChecks,
-  Path,
   Phone,
   Sparkle,
 } from "@phosphor-icons/react";
@@ -17,21 +16,6 @@ import { PageHeader } from "../components/PageHeader";
 import { useLanguage } from "../i18n/LanguageContext";
 
 const walkthrough = [
-  {
-    title: "Start with the three-flow map",
-    titleZh: "先看三流总图",
-    description:
-      "Explain the business flow, information flow, and money flow before opening the product surfaces.",
-    descriptionZh: "先讲清业务流、信息流和资金流，再跳转到对应的真实系统页面。",
-    path: "/flows",
-    action: "Open three-flow map",
-    actionZh: "打开三流总图",
-    script:
-      "We will start with the three-flow map. First we follow the physical milk and responsibility changes, then the systems and messages that record each step, and finally the money movement from LOOP disbursement through cooperative settlement and repayment. The system links on the map open the corresponding product page, so the flow is the navigation spine for the rest of the demo.",
-    scriptZh:
-      "我们先从三流总图开始。第一部分看牛奶实物和责任怎样变化，第二部分看每一步由哪个系统记录、哪些数据在系统之间传输，第三部分看 LOOP 放款、合作社结算和还款回收怎样闭环。图上的系统链接可以直接打开对应真实页面，后面所有页面都沿着这张图展开。",
-    icon: Path,
-  },
   {
     title: "Capture a field draft",
     titleZh: "采集现场草稿",
@@ -140,8 +124,8 @@ const walkthrough = [
 ];
 
 const openingScript = {
-  en: "Today I will start with the three-flow map, then open the real operating pages behind each step. KiliMax digitizes cooperative milk operations, while LOOP provides the optional financial service. We will follow one milk delivery from physical custody to verified records and finally to advance settlement.",
-  zh: "今天我会先从三流总图开始，再打开每一步背后的真实系统页面。KiliMax 负责把合作社收奶运营数字化，LOOP 负责提供可选的金融服务。我们会沿着一笔牛奶交付，从实物责任、系统记录一直看到垫款结算。",
+  en: "Today I will show one complete farmer story. KiliMax digitizes cooperative milk operations, while LOOP provides the optional financial service. We begin with the evidence behind the milk delivery, not with a loan application.",
+  zh: "今天我用一个完整的奶农故事来介绍方案。KiliMax 负责把合作社收奶运营数字化，LOOP 负责提供可选的金融服务。我们不是从贷款申请开始，而是先从牛奶交付背后的业务证据开始。",
 };
 
 const closingScript = {
@@ -156,8 +140,8 @@ export function DemoGuidePage() {
   return (
     <div className="page">
       <PageHeader
-        title={t("Start with the three-flow map", "从三流总图开始")}
-        description={t("Use the business flow, information flow, and money flow as the navigation spine, then open the real product page behind each system handoff.", "先用业务流、信息流和资金流建立整体理解，再从每个系统交接点打开对应的真实产品页面。")}
+        title={t("Present one complete farmer story", "讲述一个完整的奶农故事")}
+        description={t("The strongest demo follows one milk delivery from field evidence to a settled advance. Avoid jumping between disconnected features.", "最有说服力的演示，是跟随一笔交奶记录，从现场证据一直走到垫款结算；不要在互不相连的功能间跳转。")}
       />
 
       <section className="walkthrough">
