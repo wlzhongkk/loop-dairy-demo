@@ -1,56 +1,165 @@
-# LOOP Dairy Demo | English Word-for-Word Script
+# LOOP Dairy Demo | Current Customer Word-for-Word Script
 
 Public demo: <https://wlzhongkk.github.io/loop-dairy-demo/>
 
+This script follows the current demo pages, labels, actions and sample records. The presenter can read it while clicking through the product. If the customer wants more detail, open the linked workspace page rather than inventing a backend rule.
+
 ## Before the demo
 
-1. Open the demo and select **Reset sample data**.
-2. Keep the interface in English.
-3. Open **Demo guide** and follow the sequence below.
-4. Do not present demo assumptions as confirmed LOOP product rules.
+1. Open the public demo. It starts in English; switch to Chinese only for an internal review.
+2. From the home page, click **Open cooperative system**, then click **Reset sample data** at the bottom of the cooperative sidebar.
+3. Use the same sample chain throughout: Githunguri Dairy Cooperative, Mary Wanjiku, COL-2471, PAY-1042-JUL26, KES 10,000 and ADV-5297.
+4. Recommended order: Cooperative Operations → Field Agent App → Milk Intake → Verification → Purchase Receipt and Farmer Payables → Farmer USSD → LOOP Connection → Settlement Batch → Repayment Reconciliation → Smart Exception Center.
 
-## Opening
+## 0. Home page: explain the product suite
 
-> Today I will show one complete farmer story. KiliMax digitizes cooperative milk operations, while LOOP provides the optional financial service. We begin with the evidence behind the milk delivery, not with a loan application.
+**Click:** Home → **Open cooperative system**.
 
-## 1. Field collection
+> This is a complete dairy cooperative product demo. It is not only a lending screen. It brings together the cooperative operations web, the field collection app, the farmer USSD channel, the optional farmer app, and the data exchange between KiliMax and LOOP. We will follow one farmer delivery through payable creation, advance request and settlement.
 
-> This is the field collection step. The cooperative agent identifies the farmer and records the milk quantity at the collection point. We deliberately keep this as a draft because field data alone is not finance-ready. It records what happened in the field, while the cooperative office remains responsible for the final confirmation.
+> In the product boundary shown here, KiliMax owns cooperative operations, field evidence, farmer channels, business references and reconciliation visibility. LOOP owns KYC, finance eligibility, offers, the lending ledger, disbursement and repayment truth.
 
-## 2. Cooperative verification
+## 1. Cooperative Operations: see what needs attention today
 
-> When the milk reaches the cooperative, office staff perform the second check. They confirm quantity, quality, and the price per litre. If the confirmed quantity differs from the field record, the system keeps both values and requires a reason. Only after this step can the delivery create a confirmed farmer payable. This is the key control point that makes the operating data usable for finance.
+**Current page:** **Morning milk operations**.
 
-## 3. Farmer payable
+> This is the cooperative manager’s daily operating workspace. The four headline figures show milk collected today, records waiting for verification, farmer payables and outstanding advances. This is an operating system for the cooperative team, not a finance-process slideshow.
 
-> Here the verified milk value becomes the farmer payable. This is what the cooperative owes the farmer; it is not yet a loan. KiliMax can expose the confirmed payable to LOOP for eligibility assessment. In this concept, the maximum advance is shown as 50 percent of the confirmed payable. We also show that a farmer with pending KYC cannot receive an offer, even when milk value has already been recorded.
+> The transport runs show milk moving back from each route to the cooperative. The smart exception priorities tell the manager what to handle first: records that cannot be posted yet, a farmer blocked from receiving a LOOP offer because KYC is still pending, and a repayment amount that needs review.
 
-## 4. Farmer USSD opt-in
+> The transaction passport at the bottom links the same business story across the field collection, confirmed payable, LOOP advance and repayment. It shows references across systems; it does not replace the LOOP lending ledger.
 
-> The farmer now decides whether to take an advance. USSD works on a basic phone and does not require mobile internet. The farmer can wait for the normal settlement and pay no LOOP fee, or actively opt in and choose an amount within the available limit. In this demo, a KES 3,000 gross advance has a 5 percent facility fee of KES 150 withheld before disbursement, so the farmer receives KES 2,850. This calculation is a demo assumption and remains configurable pending LOOP's written product rules.
+**Click:** **Collection runs** in the sidebar or **Open register**.
 
-## 5. LOOP integration
+## 2. Collection runs: the cooperative publishes work first
 
-> KiliMax does not rebuild LOOP's banking ledger. LOOP remains responsible for KYC, credit decisions, disbursement, and the loan account. After disbursement, LOOP sends a callback containing the farmer reference, loan ID, gross amount, fee, net amount, and status. KiliMax links that result back to the farmer payable so the cooperative knows exactly what to deduct during settlement.
+**Current page:** **Daily collection runs and route setup**.
 
-## 6. Settlement and check-off
+> The field agent does not simply open the app and start collecting. The cooperative first creates a daily collection run from a route, shift, assigned owner, planned farmers and planned litres.
 
-> At the normal milk settlement, the buyer pays the cooperative. The cooperative checks off the KES 3,000 advance amount and remits it to LOOP, then pays the farmer the remaining milk balance. The system reconciles the cooperative deduction with the LOOP loan record and closes the cycle. This page brings the business flow, money flow, and data flow together.
+> When we click **Create collection run**, the system copies defaults from the route setup. Publishing creates assigned work only; it does not create a milk collection record. The assigned field person must accept the work before execution starts.
 
-## 7. AI operations copilot
+**Optional click:** Open **Route setup**, show the route master data, then return to **Today’s collection runs**.
 
-> This page shows how AI can help a cooperative manager decide what needs attention first. It reads the current operating state and highlights three explainable signals: deliveries that still need verification before financing, a farmer blocked by pending KYC, and quantity adjustments that may need monitoring by route or agent. Every recommendation shows its source evidence and links back to the normal workflow. AI does not confirm deliveries or make LOOP credit decisions. Paper recognition remains an optional lower-page tool for migration, historical backfill, or recovery when a cooperative still has paper records; teams already using the field app do not enter the same delivery twice.
+## 3. Field Agent App: accept the task, then capture each farmer
 
-Optional actions: Continue to paper import → Run AI extraction → Confirm the low-confidence value → Import as drafts for cooperative review.
+**Click:** Home → **Field Agent App**, or the top-right **Switch product** menu → **Field Agent App**.
+
+> This is the mobile experience for field collection staff. The first screen is **My tasks**, where the agent sees work published by the cooperative. The agent accepts the assigned run before starting the route.
+
+**Click:** Select a run, then show **Accept task** → **Start collection run** → **Open milk capture**.
+
+> In milk capture, the agent selects the farmer and records the quantity measured at the farmer location. The record is linked to the current collection run. This is a draft record because it represents the field observation, not the cooperative’s final accepted quantity.
+
+> The draft inherits the run, route, agent and time context. It cannot directly trigger finance and it does not create the final farmer payable. When the route is complete, the agent can review the run summary and confirm loading for the return journey.
+
+> The same person may collect and transport. If another person takes over, both people can confirm the handover within the same run.
+
+## 4. Milk Intake: reconcile the run and release its records
+
+**Click:** Cooperative sidebar → **Milk intake**.
+
+> This page does not re-enter the milk. It confirms that a collection run has arrived at the cooperative. The workspace shows the transport run, container count, run litres and every linked collection record.
+
+> Arrival confirmation is a handover control. It does not change the milk quantity and it does not approve finance. After the cooperative confirms arrival, the linked records are released into the reweigh and quality queue.
+
+**Click:** **Confirm cooperative arrival**, then **Release records to verification** or **Open verification queue**.
+
+## 5. Verification: reweigh, quality inspection and purchase receipt posting
+
+**Current page:** **Milk records** or **Verification**.
+
+> This is the actual processing workspace for one collection record. It has three stages: reweigh, quality inspection and purchase receipt posting.
+
+> During reweighing, the system keeps both the field quantity and the cooperative-confirmed quantity. For example, the field record may show 120 litres while the cooperative confirms 118 litres. The original value is not overwritten; the difference and the reason are retained.
+
+> During quality inspection, the cooperative records the test result and chooses whether to accept or reject the delivery. For the normal path, click **Accept and continue**. If the delivery is rejected, the system creates a rejection path and does not post inventory or a farmer payable. For today, we continue with the accepted path.
+
+> The final stage is **Purchase receipt posting**. One posting creates two operational effects: the accepted milk enters the cooperative inventory lot, and the accepted value is added to the farmer payable ledger. The farmer payable is therefore generated from the purchase receipt; it is not typed into existence manually.
+
+**Click:** **Complete reweigh** → **Accept and continue** → **Post purchase receipt**.
+
+## 6. Farmer Payables: the payable comes from posted receipts
+
+**Click:** Cooperative sidebar → **Farmer payables**.
+
+> This is the cooperative’s farmer payable ledger. Each row is a farmer’s payable for the current settlement cycle. The table shows gross payable, the LOOP check-off already reserved, the net amount available for the farmer and the current status.
+
+> For Mary Wanjiku, the confirmed payable is KES 10,000. The system has already reserved a KES 3,000 LOOP check-off, so the net farmer payable is KES 7,000. The source purchase receipt lines can be traced back to the GRN and the collection record. The LOOP linkage only displays the financial result; it does not replace LOOP as the financial source of truth.
+
+> KES 10,000 is what the cooperative owes the farmer. It is not yet a loan. A LOOP advance appears only after the operational data is ready, the farmer has completed the required authorization and KYC path, and the farmer actively applies.
+
+## 7. Farmer USSD: consent, offer and farmer opt-in
+
+**Optional first-time activation:** Click **LOOP onboarding** and open the USSD activation flow, or open the optional farmer app onboarding flow.
+
+> For a first-time LOOP user, the cooperative can invite and assist, but it cannot accept the farmer’s authorization on the farmer’s behalf. The farmer reviews what identity, payment and confirmed milk data will be shared, confirms with the registered mobile OTP, and submits the KYC journey. KiliMax records consent and transmits the authorized data; LOOP owns customer matching, KYC and the financial decision.
+
+**Click:** Return to the normal **Farmer USSD** advance page.
+
+> Now we are looking at a farmer who has already reached the finance journey. USSD works on a basic phone and does not require mobile internet, although it still requires cellular network access. The farmer can view the confirmed milk payable and the available amount, or choose not to apply and wait for normal settlement.
+
+> If the farmer actively applies, this demo uses KES 3,000 as the example request. The 5 percent facility fee is KES 150, leaving KES 2,850 before any transaction charge. The page separately shows the transaction charge as **to be confirmed**, so KES 2,850 must not be described as the final amount received.
+
+**Click:** **Jump to offer** → keep or select **KES 3,000** → **Accept terms**.
+
+> The demo then shows a successful request and the ADV-5297 advance record. The actual fee, payment channel, terms and API behavior remain subject to LOOP’s formal product rules.
+
+## 8. LOOP Connection: inspect the callback without rebuilding the lending ledger
+
+**Click:** **Inspect LOOP callback** after the request, or open **LOOP connection** from the cooperative sidebar.
+
+> This is the cross-system message view, not another banking ledger. On the KiliMax and cooperative side are farmer identity, draft and confirmed delivery, quality, purchase receipt, payable and check-off records. On the LOOP side are onboarding and KYC, eligibility and offer, farmer opt-in, the loan account, disbursement and repayment status.
+
+> The demo event stream includes payable.confirmed, offer.available and loan.disbursed. The disbursement callback returns references such as the farmer, payable, loan ID, gross advance, facility fee, net amount and status. KiliMax links that callback back to the farmer payable so the cooperative can reserve the correct check-off during settlement.
+
+> The AOC meaning, endpoint direction, field names, status values, idempotency and retry behavior are illustrative in this demo. The formal LOOP API documentation remains the contract.
+
+## 9. Finance Activity: follow one case from offer to repayment
+
+**Click:** Cooperative sidebar → **Finance activity**.
+
+> This is the cooperative-side finance activity workbench, not the LOOP core lending ledger. It brings together the payable, offer, farmer application, disbursement callback and check-off status so the cooperative knows what should happen next.
+
+> The selected case shows one linked lifecycle: eligibility, LOOP offer, farmer application, disbursement callback, and finally check-off and repayment. LOOP remains the source of truth for the financial status and loan balance.
+
+## 10. Settlement batch: the system assembles the allocation automatically
+
+**Click:** **Review settlement batch** from Finance activity, or **Review in settlement batch** from Farmer payables.
+
+> This is an automatically generated settlement batch, not a second manual deduction screen. The system assembles posted farmer payables, reserved LOOP check-offs and residual farmer payouts into one batch.
+
+> An authorised cooperative user reviews whether the allocation is balanced. For Mary Wanjiku, KES 10,000 is split into a KES 3,000 LOOP check-off and a KES 7,000 farmer payout. Click **Approve allocation** to show the approval boundary. The demo represents the approved controlled payment service as the component that executes the money movement and returns the result; it does not claim that the browser itself moves real funds.
+
+## 11. Repayment Reconciliation: automatic matching, exceptions only
+
+**Click:** **Open reconciliation** from the settlement batch.
+
+> This is not a page where finance staff re-enter a repayment. The system automatically matches the KiliMax check-off, bank payment reference, settlement batch and LOOP repayment result. Matching amounts close automatically; only pending or mismatched records require human review.
+
+> The cooperative can see the expected repayment, the bank amount, the LOOP result and whether the finance cycle is closed. In the demo, an exception remains open and AI may suggest what to compare, but AI does not write off the difference.
+
+## 12. Smart Exception Center: AI prioritizes and explains
+
+**Click:** Cooperative sidebar → **Smart exception center**.
+
+> This is the cooperative’s exception work queue. It consolidates issues from milk records, KYC, settlement and integration callbacks into open findings, urgent items, acknowledged work and resolved outcomes.
+
+> Each finding shows the exact business record, owner, current status and reason. For example, a milk record cannot post because reweigh or quality is incomplete; a farmer cannot receive an offer because LOOP KYC is pending; or a repayment difference needs comparison across the check-off, bank reference and LOOP callback.
+
+> AI only discovers, prioritizes and explains. People still perform reweighing, quality inspection, receipt posting and settlement approval, while LOOP still owns the financial decision. Paper recognition lower on the page is an optional migration, historical backfill and recovery tool; teams already using the Field App do not enter the same delivery twice.
 
 ## Closing
 
-> The value of the solution is not simply putting a paper form on a screen. KiliMax turns cooperative operations into verified, traceable, finance-ready payables. Farmers gain optional access to earlier cash, cooperatives reduce paper errors and settlement disputes, and LOOP can offer finance using stronger operating evidence. The product rules and API details remain configurable until LOOP confirms the final specification.
+> This demo is not one collection screen and not one loan screen. It is a role-based product suite: the cooperative manages operations, field staff execute assigned work, farmers use USSD or the optional app to view records and opt in, KiliMax manages operational data and references, and LOOP manages the financial truth.
 
-## Sales wording guardrails
+> The result is a traceable purchase receipt and farmer payable for the cooperative, an optional path for the farmer to access part of the payable earlier, and stronger verified operating evidence for LOOP’s financial service. The limits, fees and API fields shown in this demo are configurable examples; final rules remain subject to LOOP’s product and API confirmation.
 
-- The field app is the standard capture path. AI paper import is an optional migration, backfill, and recovery concept; it does not require duplicate entry or claim production OCR, credit scoring, or model accuracy.
-- The 50% maximum limit and 5% up-front facility fee are current demo assumptions.
-- Call the 5% charge a `facility fee`, not interest, unless LOOP confirms different wording.
-- KiliMax manages cooperative operations and evidence; LOOP owns KYC, credit decisions, disbursement, and the loan ledger.
-- A field draft cannot trigger financing until cooperative verification is complete.
+## Six wording guardrails for sales
+
+- Field staff must first accept a collection run published by the cooperative; the app does not assume that work exists.
+- Field quantity is a draft. Reweigh, quality inspection and purchase receipt posting must complete before a finance-ready farmer payable exists.
+- Purchase receipt posting automatically updates inventory and the farmer payable; the payable is not manually invented.
+- KES 3,000, the 5 percent facility fee and KES 2,850 are demo values; the transaction charge is still shown as to be confirmed.
+- KiliMax manages cooperative operations, farmer channels, linked records and reconciliation visibility; LOOP manages KYC, offers, the lending ledger, disbursement and repayment truth.
+- AI supports operations and explains exceptions. It does not confirm business records or make LOOP credit decisions.
